@@ -211,8 +211,8 @@ export function CalendarView() {
                 if (mode === "month" && phone) setPanelOpen(false);
               }}
             >
-              <option value="week">Week</option>
               <option value="day">Day</option>
+              <option value="week">Week</option>
               <option value="month">Month</option>
             </select>
           </div>
