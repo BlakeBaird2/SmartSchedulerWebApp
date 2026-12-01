@@ -78,7 +78,6 @@ export function AddItemForm({ kind, picked, onDone }: { kind: AddKind; picked?: 
   const [own, setOwn] = useState({ start: firstStart, minutes: 60 });
   const [estimate, setEstimate] = useState(30);
   const when = picked ?? { ...own, onChange: (start: Date, minutes: number) => setOwn({ start, minutes }) };
-  const past = picked ? picked.start.getTime() + picked.minutes * 60_000 <= now.getTime() : false;
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -149,7 +148,7 @@ export function AddItemForm({ kind, picked, onDone }: { kind: AddKind; picked?: 
               {due === "date" ? (
                 <label>
                   <span>Due date</span>
-                  <input name="dueDate" type="date" required min={format(now, "yyyy-MM-dd")} defaultValue={format(pickedDay ?? addDays(now, 2), "yyyy-MM-dd")} />
+                  <input name="dueDate" type="date" required defaultValue={format(pickedDay ?? addDays(now, 2), "yyyy-MM-dd")} />
                 </label>
               ) : null}
               <label>
@@ -180,8 +179,7 @@ export function AddItemForm({ kind, picked, onDone }: { kind: AddKind; picked?: 
       )}
 
       {error ? <p className="ss-add-error">{error}</p> : null}
-      {past ? <p className="ss-add-note">That time has already passed. Pick a time from now on.</p> : null}
-      <button className="ss-primary" type="submit" disabled={past} data-smart-event={kind === "task" ? "task_added" : undefined}>
+      <button className="ss-primary" type="submit" data-smart-event={kind === "task" ? "task_added" : undefined}>
         <SsIcon name="plus" />
         {kind === "event" ? (picked ? `Add event at ${clock(picked.start)}` : "Add event") : picked ? `Add task at ${clock(picked.start)}` : "Add task"}
       </button>

@@ -632,6 +632,11 @@ export function App() {
         update((w) => {
           let blocks = from ? dropBlock(w.blocks, from.id) : w.blocks;
           if (to) blocks = putBlock(blocks, to);
+          // Work put in time that's already gone was put there on purpose (done, and planned after the
+          // fact), so the morning question never asks to put it back; ticking it off is up to them.
+          if (to?.taskId && Date.parse(to.end) <= Date.now()) {
+            return { ...w, blocks, unfinishedAnswers: { ...w.unfinishedAnswers, [to.taskId]: { at: new Date().toISOString(), back: false } } };
+          }
           return { ...w, blocks };
         });
       swap(before, after);
@@ -645,16 +650,13 @@ export function App() {
 
   const scheduleTask = useCallback(
     (task: Task, start: Date, minutes?: number) => {
+      // Any time, past ones too: something already done can still be put where it happened, then ticked off.
       const block = makeBlock(randomId(), task, start, minutes ?? task.estimate, new Date());
-      if (Date.parse(block.end) <= Date.now()) {
-        toast("That time has already passed. Pick a time from now on.");
-        return;
-      }
       trackEvent("task_planned", { taskId: task.id, title: task.title, at: block.start });
       changeBlock(null, block, `Scheduled ${when(start)}: ${task.title}`);
       seeWork([task.id]);
     },
-    [changeBlock, toast, seeWork],
+    [changeBlock, seeWork],
   );
 
   const addTask = useCallback(
@@ -663,10 +665,6 @@ export function App() {
       const taskId = `manual:${id}`;
       const now = new Date();
       const block = at ? makeBlock(randomId(), { id: taskId, title: input.title }, at, input.minutes, now) : null;
-      if (block && Date.parse(block.end) <= now.getTime()) {
-        toast("That time has already passed. Pick a time from now on.");
-        return;
-      }
       update((w) => ({
         ...w,
         manualTasks: [...w.manualTasks, { id, title: input.title, courseId: input.courseId, type: "assignment", dueAt: input.dueAt }],
@@ -724,14 +722,10 @@ export function App() {
       const before = readWorkspace().blocks.find((b) => b.id === blockId);
       if (!before || Date.parse(before.start) === start.getTime()) return;
       const after = moveBlockTo(before, start, new Date());
-      if (Date.parse(after.end) <= Date.now()) {
-        toast("That time has already passed. Pick a time from now on.");
-        return;
-      }
       trackEvent("task_planned", { taskId: before.taskId, at: after.start });
       changeBlock(before, after, `Moved to ${when(start)}: ${blockTitle(before)}`);
     },
-    [changeBlock, toast, blockTitle],
+    [changeBlock, blockTitle],
   );
 
   const resizeScheduled = useCallback(
@@ -749,15 +743,11 @@ export function App() {
       const before = readWorkspace().blocks.find((b) => b.id === blockId);
       if (!before || end.getTime() <= start.getTime()) return;
       if (Date.parse(before.start) === start.getTime() && Date.parse(before.end) === end.getTime()) return;
-      if (end.getTime() <= Date.now() && Date.parse(before.end) > Date.now()) {
-        toast("That time has already passed. Pick a time from now on.");
-        return;
-      }
       const after: ScheduledBlock = { ...before, start: start.toISOString(), end: end.toISOString(), updatedAt: new Date().toISOString() };
       if (before.taskId) trackEvent("task_planned", { taskId: before.taskId, at: after.start });
       changeBlock(before, after, `${blockTitle(before)}: ${format(start, "EEE")} ${clockRange(start, end)}`);
     },
-    [changeBlock, toast, blockTitle],
+    [changeBlock, blockTitle],
   );
 
   // Events from calendars can't be changed there, so a move lives here (eventMoves.ts).
