@@ -26,7 +26,7 @@ import { useApp, useIsPhone } from "./context";
 import { useDaySwipe } from "./daySwipe";
 import { readHourPx, usePinchZoom } from "./pinchZoom";
 import { DragGhost } from "./DragGhost";
-import { PlannerPanel, PlannerToggle } from "./PlannerPanel";
+import { OpenPlannerButton, PlannerPanel } from "./PlannerPanel";
 import { beginPlanDrag, blockBox, dragSourceRef, drawnMs, RESIZE_HOLD_MS, targetStart, usePlanDrag, type DropTarget } from "./planDrag";
 import { SsIcon } from "./SsIcon";
 
@@ -149,8 +149,7 @@ export function CalendarView() {
         <div className="ss-toolbar">
           <div className="ss-date-title">
             {!panelOpen ? (
-              <PlannerToggle
-                open={false}
+              <OpenPlannerButton
                 onClick={() => {
                   setPanelOpen(true);
                   if (phone) setCalMode("day");

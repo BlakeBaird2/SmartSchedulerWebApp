@@ -856,15 +856,24 @@
 .ss-suggestions[data-drop-over] {
   box-shadow: inset 0 0 0 2px var(--ss-accent);
 }
-/* The planner's toggle on top, then its title. */
 .ss-aside-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+  gap: 10px;
+}
+/* The planner's title, and Close on the right. */
+.ss-aside-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
 }
 .ss-aside-head > div {
+  flex: 1;
   min-width: 0;
+}
+.ss-aside-title + p {
+  margin-top: 6px;
 }
 .ss-eyebrow {
   display: flex;
@@ -879,7 +888,7 @@
   flex: none;
 }
 .ss-aside-head h1 {
-  margin: 0 0 6px;
+  margin: 0;
   font: 700 24px/1.2 "Manrope Variable", "Manrope", sans-serif;
   letter-spacing: -0.03em;
 }
@@ -906,11 +915,11 @@
   border-color: var(--ss-line-2);
 }
 /*
- * The planner's toggle (PlannerToggle): one button in one spot, the planner's
- * top-left corner open and the calendar's closed, at the calendar header's
- * height (36px) so nothing moves when it's pressed. Closed: the brand blue with
- * the planner's sparkle and name, not a grey icon a new user would pass over.
- * Open: a lighter blue with an × to hide it. Phones keep the icon alone.
+ * Opening the planner (OpenPlannerButton, at the calendar's top left while the
+ * planner is closed): the brand blue with the planner's sparkle and name, not a
+ * grey icon a new user would pass over. 36px tall like the calendar header's
+ * buttons and the planner's Close, so the top row never shifts. Phones keep the
+ * icon alone.
  */
 .ss-planner-toggle {
   flex: none;
@@ -933,19 +942,24 @@
   border-color: var(--ss-brand-hover);
   background: var(--ss-brand-hover);
 }
-.ss-planner-toggle[aria-expanded="true"] {
-  padding-right: 10px;
-  border-color: color-mix(in oklab, var(--ss-brand) 30%, var(--ss-line));
-  background: var(--ss-accent-soft);
-  color: var(--ss-brand);
-  box-shadow: none;
+/* Closing the planner: light red, "× Close", in its top-right corner. */
+.ss-planner-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px 0 10px;
+  border: 1px solid color-mix(in oklab, var(--ss-danger) 30%, var(--ss-line));
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ss-danger) 10%, var(--ss-surface));
+  color: var(--ss-danger);
+  font-size: 14px;
+  font-weight: 700;
 }
-.ss-planner-toggle[aria-expanded="true"]:hover {
-  background: color-mix(in oklab, var(--ss-brand) 20%, var(--ss-surface));
-}
-.ss-planner-toggle-x {
-  margin-left: 2px;
-  opacity: 0.75;
+.ss-planner-close:hover {
+  border-color: color-mix(in oklab, var(--ss-danger) 50%, var(--ss-line));
+  background: color-mix(in oklab, var(--ss-danger) 17%, var(--ss-surface));
 }
 .ss-planner-add {
   width: 100%;
@@ -4957,9 +4971,11 @@ section.ss-due-page {
   }
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head {
     grid-column: 1;
-    flex-direction: row;
     align-items: center;
-    gap: 10px;
+  }
+  .ss-planner-close {
+    padding: 0 11px 0 9px;
+    font-size: 13.5px;
   }
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head h1 {
     margin: 0;
@@ -5158,8 +5174,7 @@ section.ss-due-page {
     padding-left: 6px;
     font-size: 21px;
   }
-  .ss-planner-toggle,
-  .ss-planner-toggle[aria-expanded="true"] {
+  .ss-planner-toggle {
     width: 40px;
     height: 40px;
     justify-content: center;
@@ -5167,14 +5182,6 @@ section.ss-due-page {
   }
   .ss-planner-toggle-label {
     display: none;
-  }
-  /* The icon alone: the sparkle opens the planner, and × (in the same spot) hides it. */
-  .ss-planner-toggle[aria-expanded="true"] .ss-planner-toggle-spark {
-    display: none;
-  }
-  .ss-planner-toggle-x {
-    margin: 0;
-    opacity: 1;
   }
   .ss-controls {
     gap: 5px;
@@ -5440,7 +5447,6 @@ section.ss-due-page {
 /* The narrowest phones (320px): the header's buttons a little smaller, so the month still fits. */
 @media (max-width: 360px) {
   .ss-planner-toggle,
-  .ss-planner-toggle[aria-expanded="true"],
   .ss-arrows button,
   .ss-controls .ss-today-mini {
     width: 34px;

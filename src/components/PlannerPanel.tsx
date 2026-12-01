@@ -180,9 +180,14 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
       aria-labelledby="planner-title"
     >
       <div className="ss-aside-head">
-        <PlannerToggle open onClick={onClose} />
         <div>
-          <h1 id="planner-title">Plan your open time</h1>
+          {/* The title and Close share one row, at the calendar header's height, so the top line never shifts. */}
+          <div className="ss-aside-title">
+            <h1 id="planner-title">Plan your open time</h1>
+            <button type="button" className="ss-planner-close" onClick={onClose} aria-label="Close the planner" title="Close the planner">
+              <SsIcon name="x" size={15} /> Close
+            </button>
+          </div>
           {/* Phones drop the standing hint for room; "Drag to schedule" over the list says it. */}
           {drag?.kind === "move" && drag.blockId ? <p>Drop it here to take it off the calendar.</p> : <p className="ss-aside-hint">Drag an item into the calendar to schedule it.</p>}
         </div>
@@ -333,24 +338,22 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Opens and closes the planner. It's the same button in the same spot either way:
- * the planner's top-left corner when it's open, and the calendar's when it's
- * closed (which is where the planner's corner was), so toggling never jumps.
- * Closed, it's solid blue with the planner's name; open, a lighter blue with ×.
+ * Opens the planner when it's closed, from the calendar's top left: solid blue
+ * with the planner's sparkle and name, so a new user can't miss it. (Open, the
+ * planner closes from the light red Close in its own top-right corner, on the
+ * same row and at the same height.)
  */
-export function PlannerToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+export function OpenPlannerButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       className="ss-planner-toggle"
-      aria-label="Planner"
-      aria-expanded={open}
-      title={open ? "Hide the planner" : "Open the planner: your tasks, ready to drag onto the calendar"}
+      aria-label="Open the planner"
+      title="Open the planner: your tasks, ready to drag onto the calendar"
       onClick={onClick}
     >
-      <SsIcon name="spark" className="ss-planner-toggle-spark" />
+      <SsIcon name="spark" />
       <span className="ss-planner-toggle-label">Planner</span>
-      {open ? <SsIcon name="x" size={15} className="ss-planner-toggle-x" /> : null}
     </button>
   );
 }
