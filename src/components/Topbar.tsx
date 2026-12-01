@@ -144,9 +144,6 @@ function ProfileMenu() {
           <button role="menuitem" onClick={go(openFeedback)}>
             <MessageSquareHeart size={16} aria-hidden /> Send feedback
           </button>
-          <Link role="menuitem" href="/about">
-            <SsIcon name="home" size={16} /> Home page
-          </Link>
           {ws.demo ? (
             <>
               <hr />
