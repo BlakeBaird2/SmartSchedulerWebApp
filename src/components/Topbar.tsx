@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Moon, Sun } from "lucide-react";
 import { timeAgo } from "@/lib/ui";
 import { useApp } from "./context";
 import { NotificationsButton } from "./Notifications";
-import { resetEverything } from "./store";
+import { resetEverything, useTheme } from "./store";
 import { SsIcon } from "./SsIcon";
 import { AccountMenuSection, openSignIn } from "./Account";
 import { cloudAvailable, useCloud } from "./cloud";
@@ -66,6 +67,7 @@ function initials(name: string | null | undefined): string | null {
 function ProfileMenu() {
   const { ws, snapshot, now, syncing, sync, setView } = useApp();
   const cloud = useCloud();
+  const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const status = syncing ? "Refreshing…" : snapshot.at ? `Calendars refreshed ${timeAgo(snapshot.at, now)}` : "Calendars not read yet";
@@ -121,6 +123,18 @@ function ProfileMenu() {
             <SsIcon name="refresh" size={16} /> {syncing ? "Refreshing…" : "Refresh calendars"}
           </button>
           <hr />
+          {/* Light or dark, for this device (the same choice as Settings → Appearance). The menu stays open to show it. */}
+          <div className="ss-menu-theme" role="group" aria-label="Light or dark">
+            <span>Appearance</span>
+            <div className="ss-menu-seg">
+              <button type="button" role="menuitemradio" aria-checked={theme === "light"} onClick={() => theme !== "light" && toggle()}>
+                <Sun size={15} aria-hidden /> Light
+              </button>
+              <button type="button" role="menuitemradio" aria-checked={theme === "dark"} onClick={() => theme !== "dark" && toggle()}>
+                <Moon size={15} aria-hidden /> Dark
+              </button>
+            </div>
+          </div>
           <button role="menuitem" onClick={go(() => setView("settings"))}>
             <SsIcon name="settings" size={16} /> Settings
           </button>
