@@ -838,7 +838,8 @@
   position: relative;
   z-index: 1;
   min-height: 0;
-  padding: 28px 24px;
+  /* The same 14px from the top as the calendar's header, so the planner's toggle lines up with it. */
+  padding: 14px 24px 28px;
   border-right: 1px solid var(--ss-sidebar-line);
   background: var(--ss-sidebar);
   /* A soft edge on the calendar side, so the open sidebar reads as a panel on top. */
@@ -855,10 +856,12 @@
 .ss-suggestions[data-drop-over] {
   box-shadow: inset 0 0 0 2px var(--ss-accent);
 }
+/* The planner's toggle on top, then its title. */
 .ss-aside-head {
   display: flex;
-  gap: 10px;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
 }
 .ss-aside-head > div {
   min-width: 0;
@@ -876,7 +879,7 @@
   flex: none;
 }
 .ss-aside-head h1 {
-  margin: 8px 0 6px;
+  margin: 0 0 6px;
   font: 700 24px/1.2 "Manrope Variable", "Manrope", sans-serif;
   letter-spacing: -0.03em;
 }
@@ -903,17 +906,21 @@
   border-color: var(--ss-line-2);
 }
 /*
- * Opening the planner (when it's closed): the app's main tool, so it's the brand
- * blue with the planner's sparkle and its name, not a grey menu icon a new user
- * would pass over. Phones keep the icon alone (see the 820px rules).
+ * The planner's toggle (PlannerToggle): one button in one spot, the planner's
+ * top-left corner open and the calendar's closed, at the calendar header's
+ * height (36px) so nothing moves when it's pressed. Closed: the brand blue with
+ * the planner's sparkle and name, not a grey icon a new user would pass over.
+ * Open: a lighter blue with an × to hide it. Phones keep the icon alone.
  */
-.ss-open-panel {
-  width: auto;
+.ss-planner-toggle {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  height: 36px;
   padding: 0 15px 0 12px;
-  border-color: var(--ss-brand);
+  border: 1px solid var(--ss-brand);
+  border-radius: 10px;
   background: var(--ss-brand);
   color: var(--ss-on-brand);
   font-size: 14.5px;
@@ -922,10 +929,23 @@
     0 1px 2px color-mix(in oklab, var(--ss-brand) 35%, transparent),
     0 6px 14px -6px color-mix(in oklab, var(--ss-brand) 70%, transparent);
 }
-.ss-open-panel:hover {
+.ss-planner-toggle:hover {
   border-color: var(--ss-brand-hover);
   background: var(--ss-brand-hover);
-  color: var(--ss-on-brand);
+}
+.ss-planner-toggle[aria-expanded="true"] {
+  padding-right: 10px;
+  border-color: color-mix(in oklab, var(--ss-brand) 30%, var(--ss-line));
+  background: var(--ss-accent-soft);
+  color: var(--ss-brand);
+  box-shadow: none;
+}
+.ss-planner-toggle[aria-expanded="true"]:hover {
+  background: color-mix(in oklab, var(--ss-brand) 20%, var(--ss-surface));
+}
+.ss-planner-toggle-x {
+  margin-left: 2px;
+  opacity: 0.75;
 }
 .ss-planner-add {
   width: 100%;
@@ -4915,7 +4935,8 @@ section.ss-due-page {
   }
   .ss-suggestions {
     min-width: 0;
-    padding: 12px 14px 8px;
+    /* Where the calendar's header puts its buttons (8px in, 116px down), so the planner's toggle stays put. */
+    padding: 15px 8px 8px;
     border-right: 0;
     border-bottom: 1px solid var(--ss-sidebar-line);
     box-shadow: 0 6px 18px -12px rgba(20, 30, 50, 0.28);
@@ -4936,7 +4957,9 @@ section.ss-due-page {
   }
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head {
     grid-column: 1;
+    flex-direction: row;
     align-items: center;
+    gap: 10px;
   }
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head h1 {
     margin: 0;
@@ -5029,15 +5052,10 @@ section.ss-due-page {
     text-overflow: ellipsis;
   }
   .ss-aside-head h1 {
-    margin-top: 6px;
     font-size: 19px;
   }
   .ss-aside-head p {
     font-size: 12.5px;
-  }
-  .ss-aside-head .ss-icon-button {
-    width: 34px;
-    height: 34px;
   }
   .ss-planner-add {
     margin-top: 12px;
@@ -5140,14 +5158,23 @@ section.ss-due-page {
     padding-left: 6px;
     font-size: 21px;
   }
-  .ss-open-panel {
+  .ss-planner-toggle,
+  .ss-planner-toggle[aria-expanded="true"] {
     width: 40px;
     height: 40px;
     justify-content: center;
     padding: 0;
   }
-  .ss-open-panel-label {
+  .ss-planner-toggle-label {
     display: none;
+  }
+  /* The icon alone: the sparkle opens the planner, and × (in the same spot) hides it. */
+  .ss-planner-toggle[aria-expanded="true"] .ss-planner-toggle-spark {
+    display: none;
+  }
+  .ss-planner-toggle-x {
+    margin: 0;
+    opacity: 1;
   }
   .ss-controls {
     gap: 5px;
@@ -5412,7 +5439,8 @@ section.ss-due-page {
 
 /* The narrowest phones (320px): the header's buttons a little smaller, so the month still fits. */
 @media (max-width: 360px) {
-  .ss-open-panel,
+  .ss-planner-toggle,
+  .ss-planner-toggle[aria-expanded="true"],
   .ss-arrows button,
   .ss-controls .ss-today-mini {
     width: 34px;

@@ -26,7 +26,7 @@ import { useApp, useIsPhone } from "./context";
 import { useDaySwipe } from "./daySwipe";
 import { readHourPx, usePinchZoom } from "./pinchZoom";
 import { DragGhost } from "./DragGhost";
-import { PlannerPanel } from "./PlannerPanel";
+import { PlannerPanel, PlannerToggle } from "./PlannerPanel";
 import { beginPlanDrag, blockBox, dragSourceRef, drawnMs, RESIZE_HOLD_MS, targetStart, usePlanDrag, type DropTarget } from "./planDrag";
 import { SsIcon } from "./SsIcon";
 
@@ -149,18 +149,13 @@ export function CalendarView() {
         <div className="ss-toolbar">
           <div className="ss-date-title">
             {!panelOpen ? (
-              <button
-                className="ss-icon-button ss-open-panel"
+              <PlannerToggle
+                open={false}
                 onClick={() => {
                   setPanelOpen(true);
                   if (phone) setCalMode("day");
                 }}
-                aria-label="Open the planner"
-                title="Open the planner: your tasks, ready to drag onto the calendar"
-              >
-                <SsIcon name="spark" />
-                <span className="ss-open-panel-label">Planner</span>
-              </button>
+              />
             ) : null}
             <div className="min-w-0">
               <h1 aria-live="polite" aria-label={fullTitle}>

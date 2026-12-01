@@ -180,17 +180,12 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
       aria-labelledby="planner-title"
     >
       <div className="ss-aside-head">
+        <PlannerToggle open onClick={onClose} />
         <div>
-          <span className="ss-eyebrow">
-            <SsIcon name="spark" size={14} /> PERSONALPLANNER
-          </span>
           <h1 id="planner-title">Plan your open time</h1>
           {/* Phones drop the standing hint for room; "Drag to schedule" over the list says it. */}
           {drag?.kind === "move" && drag.blockId ? <p>Drop it here to take it off the calendar.</p> : <p className="ss-aside-hint">Drag an item into the calendar to schedule it.</p>}
         </div>
-        <button className="ss-icon-button" onClick={onClose} aria-label="Collapse suggestions">
-          <SsIcon name="x" />
-        </button>
       </div>
 
       <NextUpCard tasks={todos} />
@@ -334,6 +329,29 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         View all tasks <SsIcon name="chevronRight" />
       </button>
     </aside>
+  );
+}
+
+/**
+ * Opens and closes the planner. It's the same button in the same spot either way:
+ * the planner's top-left corner when it's open, and the calendar's when it's
+ * closed (which is where the planner's corner was), so toggling never jumps.
+ * Closed, it's solid blue with the planner's name; open, a lighter blue with ×.
+ */
+export function PlannerToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ss-planner-toggle"
+      aria-label="Planner"
+      aria-expanded={open}
+      title={open ? "Hide the planner" : "Open the planner: your tasks, ready to drag onto the calendar"}
+      onClick={onClick}
+    >
+      <SsIcon name="spark" className="ss-planner-toggle-spark" />
+      <span className="ss-planner-toggle-label">Planner</span>
+      {open ? <SsIcon name="x" size={15} className="ss-planner-toggle-x" /> : null}
+    </button>
   );
 }
 
