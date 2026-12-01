@@ -5643,25 +5643,16 @@ section.ss-due-page {
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-/* "open time" with a hand-drawn line under it, in the brand blue. */
-.ss-home-scribble {
-  position: relative;
-  white-space: nowrap;
-}
-.ss-home-scribble svg {
-  position: absolute;
-  left: -2%;
-  bottom: -0.1em;
-  width: 104%;
-  height: 0.3em;
-  overflow: visible;
-}
-.ss-home-scribble path {
-  fill: none;
-  stroke: var(--ss-accent);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+/* "confidence." handwritten (Caveat, like "Ready to own your schedule?") in the brand blue, so it stands out. */
+.ss-home-cursive {
+  display: inline-block;
+  font-family: "Caveat Variable", "Caveat", var(--ss-home-font);
+  font-size: 1.32em;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0;
+  color: var(--ss-accent);
+  rotate: -2deg;
 }
 .ss-home-hero > p {
   max-width: 540px;

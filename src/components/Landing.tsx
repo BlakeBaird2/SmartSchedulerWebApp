@@ -55,14 +55,7 @@ export function Landing({ variant = "home" }: { variant?: LandingVariant }) {
             <SsIcon name="spark" size={14} /> YOUR PERSONAL PLANNER
           </span>
           <h2 id="home-title">
-            Plan your{" "}
-            <span className="ss-home-scribble">
-              open time
-              <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden>
-                <path d="M4 15 C 60 6, 120 20, 180 11 S 270 8, 296 13" />
-              </svg>
-            </span>{" "}
-            with confidence.
+            Plan your open time with <span className="ss-home-cursive">confidence.</span>
           </h2>
           <p>Your classes, assignments, work and plans on one calendar. Drag what&apos;s due into the free time you have.</p>
           {/* How it works, in one picture: drag a task from the planner into a free gap. Then the way in, under it. */}
