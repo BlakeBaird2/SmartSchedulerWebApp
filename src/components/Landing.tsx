@@ -116,8 +116,8 @@ function Preview() {
       <img
         className="ss-devices-art"
         src="/landing/laptop.webp"
-        alt="Schedule Smart on a laptop: a week of classes, lectures, work and the gym on the calendar, with the planner beside it listing work to fit into the free time."
-        width={1544}
+        alt="Schedule Smart on a laptop: a week of classes, lectures, work and the gym on the calendar, with the planner beside it showing what's next and the work left to drag into free time."
+        width={1542}
         height={857}
         decoding="async"
       />
