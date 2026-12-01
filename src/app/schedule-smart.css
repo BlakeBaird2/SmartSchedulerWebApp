@@ -867,6 +867,31 @@
   color: var(--ss-ink);
   border-color: var(--ss-line-2);
 }
+/*
+ * Opening the planner (when it's closed): the app's main tool, so it's the brand
+ * blue with the planner's sparkle and its name, not a grey menu icon a new user
+ * would pass over. Phones keep the icon alone (see the 820px rules).
+ */
+.ss-open-panel {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px 0 12px;
+  border-color: var(--ss-brand);
+  background: var(--ss-brand);
+  color: var(--ss-on-brand);
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--ss-brand) 35%, transparent),
+    0 6px 14px -6px color-mix(in oklab, var(--ss-brand) 70%, transparent);
+}
+.ss-open-panel:hover {
+  border-color: var(--ss-brand-hover);
+  background: var(--ss-brand-hover);
+  color: var(--ss-on-brand);
+}
 .ss-planner-add {
   width: 100%;
   justify-content: center;
@@ -5039,6 +5064,11 @@ section.ss-due-page {
   .ss-open-panel {
     width: 40px;
     height: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ss-open-panel-label {
+    display: none;
   }
   .ss-controls {
     gap: 5px;

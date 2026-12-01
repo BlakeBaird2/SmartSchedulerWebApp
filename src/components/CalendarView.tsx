@@ -155,9 +155,11 @@ export function CalendarView() {
                   setPanelOpen(true);
                   if (phone) setCalMode("day");
                 }}
-                aria-label="Open suggestions"
+                aria-label="Open the planner"
+                title="Open the planner: your tasks, ready to drag onto the calendar"
               >
-                <SsIcon name="menu" />
+                <SsIcon name="spark" />
+                <span className="ss-open-panel-label">Planner</span>
               </button>
             ) : null}
             <div className="min-w-0">
