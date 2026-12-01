@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Moon, Sun } from "lucide-react";
+import { MessageSquareHeart, Moon, Sun } from "lucide-react";
 import { timeAgo } from "@/lib/ui";
 import { useApp } from "./context";
 import { NotificationsButton } from "./Notifications";
@@ -65,7 +65,7 @@ function initials(name: string | null | undefined): string | null {
 }
 
 function ProfileMenu() {
-  const { ws, snapshot, now, syncing, sync, setView } = useApp();
+  const { ws, snapshot, now, syncing, sync, setView, openFeedback } = useApp();
   const cloud = useCloud();
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
@@ -140,6 +140,9 @@ function ProfileMenu() {
           </button>
           <button role="menuitem" onClick={go(() => setView("help"))}>
             <SsIcon name="help" size={16} /> Help
+          </button>
+          <button role="menuitem" onClick={go(openFeedback)}>
+            <MessageSquareHeart size={16} aria-hidden /> Send feedback
           </button>
           <Link role="menuitem" href="/about">
             <SsIcon name="home" size={16} /> Home page

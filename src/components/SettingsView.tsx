@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Palette, ArrowRight, CalendarDays, CircleHelp, CircleUserRound, Clock, Compass, Timer, type LucideIcon, Copy, LayoutTemplate, RefreshCw, RotateCcw, Sparkles, House } from "lucide-react";
+import { Palette, ArrowRight, CalendarDays, CircleHelp, CircleUserRound, Clock, Compass, Timer, type LucideIcon, Copy, LayoutTemplate, MessageSquareHeart, RefreshCw, RotateCcw, Sparkles, House } from "lucide-react";
 import { encodeSetup } from "@/lib/workspace";
 import { ASSIGNMENT_TYPES, type AssignmentType, type UnfinishedPolicy } from "@/lib/types";
 import { clockRange, duration, typeIconClass, typeMeta } from "@/lib/ui";
@@ -429,10 +429,13 @@ function AccountPanel() {
 }
 
 function AboutPanel() {
-  const { setView } = useApp();
+  const { setView, openFeedback } = useApp();
   return (
     <Section title="About Schedule Smart" hint="A four-step walkthrough, how planning works, and the parts the app is built from.">
       <div className="flex gap-2 flex-wrap">
+        <Button variant="primary" icon={MessageSquareHeart} onClick={openFeedback}>
+          Send feedback
+        </Button>
         <Button trailingIcon={ArrowRight} onClick={() => setView("help")}>
           Open Help
         </Button>
