@@ -127,11 +127,11 @@ function ProfileMenu() {
           <div className="ss-menu-theme" role="group" aria-label="Light or dark">
             <span>Appearance</span>
             <div className="ss-menu-seg">
-              <button type="button" role="menuitemradio" aria-checked={theme === "light"} onClick={() => theme !== "light" && toggle()}>
-                <Sun size={15} aria-hidden /> Light
+              <button type="button" role="menuitemradio" aria-checked={theme === "light"} aria-label="Light" title="Light" onClick={() => theme !== "light" && toggle()}>
+                <Sun size={16} aria-hidden />
               </button>
-              <button type="button" role="menuitemradio" aria-checked={theme === "dark"} onClick={() => theme !== "dark" && toggle()}>
-                <Moon size={15} aria-hidden /> Dark
+              <button type="button" role="menuitemradio" aria-checked={theme === "dark"} aria-label="Dark" title="Dark" onClick={() => theme !== "dark" && toggle()}>
+                <Moon size={16} aria-hidden />
               </button>
             </div>
           </div>

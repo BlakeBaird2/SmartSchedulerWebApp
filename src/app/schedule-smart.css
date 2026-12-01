@@ -743,8 +743,8 @@
 }
 .ss-menu .ss-menu-seg button {
   width: auto;
-  gap: 5px;
-  padding: 5px 9px;
+  justify-content: center;
+  padding: 6px 10px;
   border-radius: 7px;
   color: var(--ss-muted);
   font-size: 13px;
