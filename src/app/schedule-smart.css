@@ -4496,29 +4496,47 @@ section.ss-due-page {
 }
 
 /*
- * Suggest: first paint. One "Work on now" answer, then a list of what else to
- * put on the calendar. Sample data opens here with a first-win coach.
+ * Suggest: first paint. One "Work on now" answer, then what else to put on the
+ * calendar. Sample data opens here with a first-win coach. Kept compact: on a
+ * computer the answer and the list sit side by side, so nothing floats in a
+ * narrow column; below that they stack.
  */
 .ss-suggest-page {
-  max-width: 720px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 48px 40px 72px;
+  padding: 28px 40px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  column-gap: 28px;
+  align-items: start;
 }
+/* Everything but the answer and the list runs the full width. */
+.ss-suggest-page > :not(.ss-suggest-hero, .ss-suggest-empty, .ss-suggest-list) {
+  grid-column: 1 / -1;
+}
+.ss-suggest-page .ss-tasks-header h1 {
+  margin: 6px 0 4px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.ss-suggest-page .ss-tasks-header p {
+  font-size: 14px;
+}
+/* The first-win coach and its follow-up: one slim line. */
 .ss-suggest-coach,
 .ss-suggest-win {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 22px 0 0;
-  padding: 14px 16px;
-  border-radius: 14px;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 10px 14px;
   border: 1px solid color-mix(in oklab, var(--ss-brand) 28%, var(--ss-line));
+  border-radius: 12px;
   background: var(--ss-accent-tint);
 }
 .ss-suggest-coach > svg,
 .ss-suggest-win > svg {
   flex-shrink: 0;
-  margin-top: 2px;
   color: var(--ss-brand);
 }
 .ss-suggest-win {
@@ -4528,30 +4546,35 @@ section.ss-due-page {
 .ss-suggest-win > svg {
   color: var(--ss-personal-fg);
 }
+.ss-suggest-coach > div,
+.ss-suggest-win > div {
+  min-width: 0;
+  color: var(--ss-text-3);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
 .ss-suggest-coach strong,
 .ss-suggest-win strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 800;
+  margin-right: 6px;
   color: var(--ss-ink);
+  font-weight: 800;
 }
 .ss-suggest-coach p,
 .ss-suggest-win p {
-  margin: 4px 0 0;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--ss-text-3);
+  display: inline;
+  margin: 0;
 }
 .ss-suggest-win .ss-primary {
-  margin-left: auto;
-  align-self: center;
   flex-shrink: 0;
+  margin-left: auto;
+  padding: 8px 14px;
+  font-size: 13.5px;
 }
 .ss-suggest-dismiss {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   margin: -4px -6px -4px 0;
   border: 0;
   border-radius: 8px;
@@ -4562,16 +4585,19 @@ section.ss-due-page {
   background: color-mix(in oklab, var(--ss-ink) 6%, transparent);
   color: var(--ss-ink);
 }
+/* Work on now: a card like the planner's, its class's colour a straight stripe down the left. */
 .ss-suggest-hero {
   --task: var(--ss-personal);
   position: relative;
-  margin-top: 28px;
-  padding: 22px 22px 22px 26px;
+  margin-top: 20px;
+  padding: 18px 20px 20px 24px;
   overflow: hidden;
-  border: 2px solid color-mix(in oklab, var(--ss-brand) 45%, var(--ss-line));
-  border-radius: 18px;
+  border: 1px solid var(--ss-line);
+  border-radius: 14px;
   background: var(--ss-surface);
-  box-shadow: 0 12px 32px rgba(20, 20, 18, 0.08);
+  box-shadow:
+    0 1px 2px rgba(30, 30, 27, 0.06),
+    0 6px 18px -8px rgba(30, 30, 27, 0.16);
 }
 .ss-suggest-hero::before {
   content: "";
@@ -4579,12 +4605,15 @@ section.ss-due-page {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 6px;
+  width: 5px;
   background: var(--task);
 }
+/* Sample data's first win: a soft ring, not a second border. */
 .ss-suggest-hero[data-aha="ready"] {
-  outline: 3px solid color-mix(in oklab, var(--ss-brand) 35%, transparent);
-  outline-offset: 3px;
+  border-color: color-mix(in oklab, var(--ss-brand) 45%, var(--ss-line));
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--ss-brand) 16%, transparent),
+    0 6px 18px -8px rgba(30, 30, 27, 0.16);
 }
 .ss-suggest-hero-eyebrow {
   display: inline-flex;
@@ -4598,22 +4627,22 @@ section.ss-due-page {
 .ss-suggest-hero-task {
   display: block;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--ss-ink);
-  font: 800 28px/1.2 "Manrope Variable", "Manrope", sans-serif;
-  letter-spacing: -0.03em;
+  font: 800 22px/1.25 "Manrope Variable", "Manrope", sans-serif;
+  letter-spacing: -0.02em;
   text-align: left;
 }
 .ss-suggest-hero-task:hover {
   text-decoration: underline;
 }
 .ss-suggest-hero-why {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--ss-text-3);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -4621,8 +4650,8 @@ section.ss-due-page {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 16px;
 }
 .ss-suggest-secondary {
   display: inline-flex;
@@ -4641,58 +4670,68 @@ section.ss-due-page {
   background: var(--ss-chip);
 }
 .ss-suggest-empty {
-  margin-top: 28px;
-  padding: 36px 24px;
-  text-align: center;
+  margin-top: 20px;
+  padding: 28px 20px;
   border: 1px dashed var(--ss-line);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--ss-panel);
+  text-align: center;
 }
 .ss-suggest-empty > svg {
   color: var(--ss-personal);
 }
 .ss-suggest-empty h2 {
-  margin: 12px 0 6px;
-  font: 750 22px/1.2 "Manrope Variable", "Manrope", sans-serif;
+  margin: 10px 0 6px;
+  font: 750 19px/1.2 "Manrope Variable", "Manrope", sans-serif;
 }
 .ss-suggest-empty p {
-  margin: 0 auto 18px;
   max-width: 36ch;
+  margin: 0 auto 16px;
   color: var(--ss-text-3);
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
+/* Also worth scheduling: one list, rows divided by a line, labelled like the planner's "Drag to schedule". */
 .ss-suggest-list {
-  margin-top: 36px;
+  margin-top: 20px;
 }
 .ss-suggest-list-head h2 {
-  margin: 0;
-  font: 750 18px/1.25 "Manrope Variable", "Manrope", sans-serif;
-  letter-spacing: -0.02em;
-}
-.ss-suggest-list-head p {
-  margin: 6px 0 0;
-  color: var(--ss-text-4);
-  font-size: 13.5px;
+  margin: 0 0 8px 2px;
+  color: var(--ss-faint);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .ss-suggest-list ul {
-  list-style: none;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.ss-suggest-row {
-  --task: var(--ss-personal);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 16px;
+  overflow: hidden;
+  list-style: none;
   border: 1px solid var(--ss-line);
   border-radius: 14px;
   background: var(--ss-surface);
-  box-shadow: inset 4px 0 0 var(--task);
+}
+.ss-suggest-row {
+  --task: var(--ss-personal);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px 11px 18px;
+}
+.ss-suggest-row + .ss-suggest-row {
+  border-top: 1px solid var(--ss-line-soft);
+}
+/* Its class's colour as a straight stripe down the left edge, like the planner's cards (.ss-mini-task). */
+.ss-suggest-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: var(--task);
 }
 .ss-suggest-row-main {
   flex: 1;
@@ -4706,13 +4745,13 @@ section.ss-due-page {
   display: block;
   overflow: hidden;
   color: var(--ss-ink);
-  font: 700 15.5px/1.3 "Manrope Variable", "Manrope", sans-serif;
+  font: 700 15px/1.3 "Manrope Variable", "Manrope", sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ss-suggest-row-meta {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   overflow: hidden;
   color: var(--ss-text-4);
   font-size: 12.5px;
@@ -4720,35 +4759,36 @@ section.ss-due-page {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Quieter than Work on now's button, so one blue button leads the page. */
 .ss-suggest-row-place {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
-  height: 36px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 10px;
-  color: var(--ss-on-brand);
-  background: var(--ss-brand);
-  font-size: 13px;
+  border-radius: 9px;
+  background: var(--ss-accent-soft);
+  color: var(--ss-brand);
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 .ss-suggest-row-place:hover {
-  background: var(--ss-brand-hover);
+  background: color-mix(in oklab, var(--ss-brand) 20%, var(--ss-surface));
 }
 .ss-suggest-row-place-quiet {
-  color: var(--ss-text-2);
   background: var(--ss-chip);
+  color: var(--ss-text-2);
 }
 .ss-suggest-row-place-quiet:hover {
   background: var(--ss-track);
 }
 .ss-suggest-foot {
-  margin-top: 28px;
+  margin-top: 16px;
   color: var(--ss-text-4);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .ss-suggest-foot b {
   color: var(--ss-text-2);
@@ -4768,19 +4808,40 @@ section.ss-due-page {
   color: var(--ss-brand-hover);
 }
 
+/* Narrower screens: the answer and the list stack. */
+@media (max-width: 1023px) {
+  .ss-suggest-page {
+    max-width: 680px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 820px) {
   .ss-suggest-page {
-    padding: 28px 18px 96px;
+    padding: 18px 14px 88px;
+  }
+  .ss-suggest-page .ss-tasks-header h1 {
+    font-size: 22px;
+  }
+  .ss-suggest-page .ss-tasks-header p {
+    font-size: 13.5px;
+  }
+  .ss-suggest-hero {
+    margin-top: 16px;
+    padding: 14px 14px 16px 19px;
   }
   .ss-suggest-hero-task {
-    font-size: 22px;
+    font-size: 19px;
+  }
+  .ss-suggest-list {
+    margin-top: 18px;
   }
   .ss-suggest-win {
     flex-wrap: wrap;
   }
   .ss-suggest-win .ss-primary {
-    margin-left: 0;
     width: 100%;
+    margin-left: 0;
   }
 }
 
