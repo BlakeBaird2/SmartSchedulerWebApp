@@ -7,10 +7,10 @@ For each **new** destination added for this rubric, two entry points and a retur
 | # | Screen / state | Entry points | Return / close |
 | --- | --- | --- | --- |
 | 1 | Home `/` | Direct URL; wordmark from onboarding | N/A (marketing) |
-| 2 | About `/about` | Direct URL; Settings → About → Home page | Browser Back / links to `/app` |
-| 3 | Design library `/design` | Direct URL; Settings → About | Browser Back |
+| 2 | About `/about` | Direct URL; Settings → Help & about → Home page | Browser Back / links to `/app` |
+| 3 | Design library `/design` | Direct URL | Browser Back |
 | 4 | Welcome dialog: prototype notice + goal | First visit, any page (auto); **Prototype** tag; Help; Settings → About | Start / Got it / Esc / backdrop |
-| 5 | Walkthrough (4 steps) | **Show me around** in the welcome dialog; Settings → About → Show the walkthrough | Skip / Show my plan / Esc |
+| 5 | Walkthrough (4 steps) | **Show me around** in the welcome dialog; Settings → Help & about → Show the walkthrough | Skip / Show my plan / Esc |
 | 6 | Onboarding step 1 — calendars | `/app` when setup incomplete | Skip / Continue / sample data |
 | 7 | Onboarding step 2 — class times | Continue from step 1 | Skip / Back / Continue |
 | 8 | Onboarding step 3 — hours | Continue from step 1/2 | Skip / Back / Build my plan |

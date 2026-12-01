@@ -16,7 +16,7 @@ export function ViewHeading() {
   }
   if (view !== "settings") return null;
   const section = SETTINGS_SECTIONS.find((s) => s.id === settingsPanel);
-  const main = <Heading eyebrow="SETTINGS" title="Your calendars and choices." description="The calendar links Schedule Smart reads, your hours, and how it orders your work." />;
+  const main = <Heading eyebrow="SETTINGS" title="Your calendars and choices." description="Your account, calendars, colours and hours, all in one place." />;
   if (!section) return main;
   // Computer: the sections stay in a sidebar, so the page keeps its "Settings" title.
   // Phone: each section is its own page, with a link back to the list.

@@ -1,6 +1,6 @@
 /**
  * Feedback anyone can send from the app (profile menu → Send feedback, or
- * Settings → About). It's saved to the Firebase project's `feedback` collection,
+ * Settings → Help & about). It's saved to the Firebase project's `feedback` collection,
  * where the team reads it in the Firebase console (see FIREBASE_SETUP.md).
  */
 
