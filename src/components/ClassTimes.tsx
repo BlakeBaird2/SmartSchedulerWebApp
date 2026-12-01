@@ -229,15 +229,18 @@ function ClassTimesRow({ course }: { course: Course }) {
             />
           ) : (
             <div key={b.id} className="flex items-center gap-2 text-sm">
-              <span>
-                {daysLabel(b.days)} · {timeRange(hhmmToMinutes(b.start), hhmmToMinutes(b.end))}
-              </span>
-              {b.location ? (
-                <span className="inline-flex items-center gap-0.5 text-xs text-muted">
-                  <MapPin size={11} />
-                  {b.location}
+              {/* The room goes under the time on phones, beside it on wider screens. */}
+              <span className="min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                <span>
+                  {daysLabel(b.days)} · {timeRange(hhmmToMinutes(b.start), hhmmToMinutes(b.end))}
                 </span>
-              ) : null}
+                {b.location ? (
+                  <span className="inline-flex items-center gap-0.5 text-xs text-muted">
+                    <MapPin size={11} />
+                    {b.location}
+                  </span>
+                ) : null}
+              </span>
               <span className="ml-auto flex items-center">
                 {editButton(() => setEditing({ kind: "block", block: b }), `${course.code} time`)}
                 <Button

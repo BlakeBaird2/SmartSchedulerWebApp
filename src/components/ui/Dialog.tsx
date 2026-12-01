@@ -65,7 +65,11 @@ export function Dialog({
     const previous = document.activeElement as HTMLElement | null;
     const el = panel.current;
     if (el) {
-      const first = el.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ?? focusables(el).find((f) => !f.dataset.dialogClose) ?? el;
+      // On a touch screen, opening something to look at shouldn't pop up the keyboard or a date picker: unless the
+      // dialog asks for a field to be focused, focus goes to the dialog itself (Tab still starts inside it).
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      const asked = el.querySelector<HTMLElement>("[data-autofocus], [autofocus]");
+      const first = asked ?? (touch ? el : focusables(el).find((f) => !f.dataset.dialogClose)) ?? el;
       first.focus({ preventScroll: true });
     }
     const onKey = (e: KeyboardEvent) => {

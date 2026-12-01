@@ -123,18 +123,24 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             </div>
             <FeedList />
             {ws.feeds.length > 0 && !hasSchool ? <p className="text-xs text-muted">No school calendar yet. You can still add work by hand.</p> : null}
-            <div className="flex items-center gap-2 flex-wrap pt-1">
-              {asksAccount && !cloud.user ? <Button icon={ArrowLeft} iconOnly label="Back" onClick={() => setStep(0)} /> : null}
-              {/* Both ways forward sit together on the right: sample data (soft yellow) beside Continue (blue once a calendar is added). */}
-              <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">
+            {/* On a computer: Back on the left, both ways forward together on the right. On a phone: the ways forward full width, stacked, with Back under them. */}
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center">
+              {asksAccount && !cloud.user ? (
+                <Button icon={ArrowLeft} variant="quiet" className="self-center sm:self-auto" onClick={() => setStep(0)}>
+                  Back
+                </Button>
+              ) : null}
+              {/* Sample data (soft yellow) beside Continue (blue once a calendar is added). */}
+              <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row sm:items-center">
                 {ws.feeds.length === 0 ? (
-                  <Button icon={Sparkles} className="ss-sample-button" onClick={trySample} data-smart-event="sample_data_started">
+                  <Button icon={Sparkles} className="ss-sample-button w-full sm:w-auto" onClick={trySample} data-smart-event="sample_data_started">
                     Try sample data
                   </Button>
                 ) : null}
                 <Button
                   variant={ws.feeds.length === 0 ? "secondary" : "primary"}
                   trailingIcon={ArrowRight}
+                  className="w-full sm:w-auto"
                   disabled={ws.feeds.length === 0}
                   title={ws.feeds.length === 0 ? "Add a calendar first, or try sample data" : undefined}
                   onClick={hasClasses ? () => setStep(2) : onFinish}
@@ -155,11 +161,11 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               </p>
             </div>
             <ClassTimesEditor />
-            <div className="flex items-center gap-2 flex-wrap pt-1">
-              <Button icon={ArrowLeft} onClick={() => setStep(1)}>
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center">
+              <Button icon={ArrowLeft} variant="quiet" className="self-center sm:self-auto" onClick={() => setStep(1)}>
                 Back
               </Button>
-              <Button variant="primary" trailingIcon={ArrowRight} className="ml-auto" onClick={onFinish} data-smart-event="setup_finished">
+              <Button variant="primary" trailingIcon={ArrowRight} className="w-full sm:w-auto sm:ml-auto" onClick={onFinish} data-smart-event="setup_finished">
                 See suggestions
               </Button>
             </div>

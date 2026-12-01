@@ -142,7 +142,8 @@ export function ColorSwatches({
   label: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+    // On a phone, at most six to a row, so a long palette makes two even rows instead of one lone swatch on the second.
+    <div className="flex flex-wrap gap-2 max-w-[13rem] sm:max-w-none" role="radiogroup" aria-label={label}>
       {colors.map((c) => (
         <button
           key={c.hex}
