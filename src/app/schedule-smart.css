@@ -5577,6 +5577,7 @@ section.ss-due-page {
   color: var(--ss-ink);
   font-size: 14.5px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .ss-home-signin:hover {
   background: var(--ss-chip);
@@ -5735,7 +5736,7 @@ section.ss-due-page {
 .ss-home-hero > .ss-home-ready + .ss-home-actions {
   margin-top: 40px;
 }
-/* Above the buttons: the drag-to-plan drawing, as big as the laptop at the top and in the same sketched style. */
+/* Above the buttons: the drag-to-plan picture, as big as the laptop at the top. */
 .ss-home-how {
   width: 100%;
   max-width: 940px;
@@ -5848,7 +5849,7 @@ section.ss-due-page {
   }
 }
 
-/* The calendar page on a hand-drawn laptop, straight under the arrows. */
+/* The calendar page on a laptop, straight under the arrows. */
 .ss-devices {
   max-width: 940px;
   margin: 0 auto;
@@ -5862,7 +5863,7 @@ section.ss-due-page {
   pointer-events: none;
 }
 :root[data-theme="dark"] .ss-devices-art {
-  /* A soft light glow behind it, so the drawing's dark outline still shows on a dark page. */
+  /* A soft light glow behind it, so the laptop's dark edge still shows on a dark page. */
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)) drop-shadow(0 0 26px rgba(150, 185, 255, 0.22));
 }
 
@@ -5880,6 +5881,23 @@ section.ss-due-page {
 .ss-home-foot a {
   color: var(--ss-ink);
   font-weight: 600;
+}
+
+/*
+ * Laptop screens (a 13 or 14 inch MacBook shows about 1500 × 850 of page): the
+ * whole home page drawn a little smaller, as if the browser were zoomed out, so
+ * the tagline, the calendars and the laptop fit together and the text stays
+ * crisp. Tall screens and phones keep full size.
+ */
+@media (min-width: 821px) and (max-height: 1050px) {
+  .ss-home {
+    zoom: 0.88;
+  }
+}
+@media (min-width: 821px) and (max-height: 900px) {
+  .ss-home {
+    zoom: 0.8;
+  }
 }
 
 @media (max-width: 820px) {
@@ -5925,6 +5943,43 @@ section.ss-due-page {
   }
   .ss-home-foot {
     padding: 18px 16px;
+  }
+}
+/* Phones: the bar keeps to one line, inside the screen. The Prototype tag goes (the footer still says so). */
+@media (max-width: 480px) {
+  .ss-home-bar .proto-badge {
+    display: none;
+  }
+  .ss-home-bar .ss-brand {
+    flex-shrink: 0;
+  }
+  .ss-home-open {
+    gap: 4px;
+  }
+  .ss-home-signin {
+    padding: 10px;
+  }
+  .ss-home-bar .ss-home-quiet {
+    padding: 9px 13px;
+  }
+}
+/* The smallest phones (iPhone SE): a little tighter still, so the name shows whole. */
+@media (max-width: 360px) {
+  .ss-home-bar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  /* The app bar's narrow-phone rule cuts its name short; the home page has room for all of it. */
+  .ss-home-bar .ss-brand {
+    max-width: none;
+    overflow: visible;
+    font-size: 16px;
+  }
+  .ss-home-signin {
+    padding: 10px 8px;
+  }
+  .ss-home-bar .ss-home-quiet {
+    padding: 9px 11px;
   }
 }
 

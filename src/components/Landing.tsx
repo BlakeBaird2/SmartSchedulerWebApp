@@ -71,8 +71,8 @@ export function Landing({ variant = "home" }: { variant?: LandingVariant }) {
             <img
               src="/landing/drag-to-plan.webp"
               alt="Dragging a task, Study for exam (1 hour), from the planner into a free hour on the calendar, where it becomes a 10:00 to 11:00 AM block."
-              width={1429}
-              height={923}
+              width={1546}
+              height={860}
               loading="lazy"
               decoding="async"
             />
@@ -107,18 +107,18 @@ export function Landing({ variant = "home" }: { variant?: LandingVariant }) {
   );
 }
 
-/** The calendar page on a laptop, hand-drawn like the icons above it, so it's plainly a picture rather than something to click. */
+/** The calendar page on a laptop: a picture, not something to click. */
 function Preview() {
   return (
     <figure className="ss-devices">
-      {/* Plain <img>: one fixed drawing; nothing for the image optimiser to do. */}
+      {/* Plain <img>: one fixed picture; nothing for the image optimiser to do. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="ss-devices-art"
         src="/landing/laptop.webp"
-        alt="Schedule Smart on a laptop: a week of classes, work and the gym, with tasks from the planner dragged into the free time between them."
-        width={1864}
-        height={1196}
+        alt="Schedule Smart on a laptop: a week of classes, lectures, work and the gym on the calendar, with the planner beside it listing work to fit into the free time."
+        width={1544}
+        height={857}
         decoding="async"
       />
     </figure>
