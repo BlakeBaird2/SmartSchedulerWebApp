@@ -86,7 +86,7 @@ function viewFrom(v: unknown): View | null {
 }
 const SETTINGS_PANELS: SettingsPanel[] = ["main", "calendars", "colors", "schedule", "estimates", "account", "about"];
 const DEFAULT_UI: UiPrefs = {
-  view: "suggest",
+  view: "calendar",
   calMode: "day",
   calModePicked: false,
   dueMode: "week",
@@ -186,7 +186,7 @@ function applyImport(ws: Workspace) {
   writeJson(KEYS.workspace, ws);
   writeStored(KEYS.snapshot, null);
   writeStored(KEYS.changes, null);
-  writeUi({ setupDone: true, view: "suggest" });
+  writeUi({ setupDone: true, view: "calendar", calSidebar: true });
 }
 
 /**
@@ -227,12 +227,12 @@ let opened: Incoming | null = null;
 
 function takeFromUrl(): Incoming {
   if (!opened) {
-    // Every visit opens on Suggest (what to put on the calendar) unless the
-    // address names a screen (?view=calendar). Mode and filters are still remembered.
+    // Every visit opens on the calendar unless the address names a screen
+    // (?view=tasks). Mode, filters and whether the planner is open are still remembered.
     const asked = viewFromUrl();
     const raw = readStored(KEYS.ui);
     if (asked) writeUi({ view: asked });
-    else if (raw && parseUi(raw).view !== "suggest") writeUi({ view: "suggest" });
+    else if (raw && parseUi(raw).view !== "calendar") writeUi({ view: "calendar" });
     opened = takeDemoFromUrl() ?? takeSetupFromUrl();
   }
   return opened;
@@ -944,7 +944,9 @@ export function App() {
 
   const finishSetup = useCallback(() => {
     trackEvent("setup_finished");
-    writeUi({ setupDone: true, view: "suggest" });
+    // Straight to the calendar, with the planner open beside it, so the first thing
+    // someone sees is their week and the work to drag into it.
+    writeUi({ setupDone: true, view: "calendar", calSidebar: true });
   }, []);
 
   return (

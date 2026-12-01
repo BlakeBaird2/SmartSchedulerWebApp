@@ -21,7 +21,7 @@ export function Topbar() {
   const { view, setView } = useApp();
   return (
     <header className="ss-topbar">
-      <button className="ss-brand" onClick={() => setView("suggest")} aria-label="Schedule Smart, go to suggestions">
+      <button className="ss-brand" onClick={() => setView("calendar")} aria-label="Schedule Smart, go to your calendar">
         <span>Schedule Smart</span>
       </button>
       <nav className="ss-nav" aria-label="Primary navigation">
