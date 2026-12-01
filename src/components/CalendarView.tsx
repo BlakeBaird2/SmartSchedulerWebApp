@@ -394,7 +394,7 @@ function TimeGrid({ days, data, dayView, onSwipe }: { days: Date[]; data: CalDat
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstDay, days.length, height > 0]);
 
-  // While a task is dragged, everything after it is due greys out, with a red line at the deadline.
+  // While a task is dragged, a red line marks when it's due (the calendar never greys out).
   // Overdue work has no deadline left to show: any time from now on is the time to do it.
   const draggedTask = drag && drag.kind !== "resize" && drag.taskId ? (data.byId.get(drag.taskId) ?? null) : null;
   const deadline = draggedTask?.dueAt && Date.parse(draggedTask.dueAt) > now.getTime() ? new Date(draggedTask.dueAt) : null;
@@ -459,8 +459,8 @@ function TimeGrid({ days, data, dayView, onSwipe }: { days: Date[]; data: CalDat
             const placed = layoutStack(c.items, (i) => i.start, (i) => i.start + drawnMs(i.end - i.start, ppm), Math.ceil(SIDE_BY_SIDE_PX / ppm) * MIN);
             const preview = drag?.target?.kind === "grid" && drag.target.dayStart === c.from ? drag.target : null;
             const dayEnd = addDays(c.day, 1).getTime();
-            const shadeFrom =
-              deadline && deadline.getTime() < dayEnd ? (deadline.getTime() <= c.from ? 0 : Math.max(0, Math.min(bodyHeight, y(deadline.getTime(), c.from)))) : null;
+            // Where the dragged task's deadline falls in this day, for its red DUE line.
+            const dueAt = deadline && isSameDay(deadline, c.day) ? Math.max(0, Math.min(bodyHeight, y(deadline.getTime(), c.from))) : null;
             const slot = selected?.kind === "slot" && selected.startMs >= c.from && selected.startMs < dayEnd ? selected : null;
             return (
               <div
@@ -553,9 +553,8 @@ function TimeGrid({ days, data, dayView, onSwipe }: { days: Date[]; data: CalDat
                         />
                       );
                     })}
-                    {shadeFrom !== null ? <div className="ss-deadline-shade" style={{ top: shadeFrom }} /> : null}
-                    {deadline && isSameDay(deadline, c.day) && shadeFrom !== null && shadeFrom > 0 ? (
-                      <div className="ss-deadline-line" style={{ top: shadeFrom }}>
+                    {deadline && dueAt !== null && dueAt > 0 ? (
+                      <div className="ss-deadline-line" style={{ top: dueAt }}>
                         <span>DUE {clock(deadline).toUpperCase()}</span>
                       </div>
                     ) : null}
@@ -929,7 +928,6 @@ function PlannedBlock({
 
 function MonthGrid({ data }: { data: CalData }) {
   const { calCursor, setCalCursor, setCalMode, select, now } = useApp();
-  const drag = usePlanDrag();
   const nowMs = now.getTime();
   // How many items a day square has room for: two on a phone, three on a computer. A
   // busier day shows two and a "+N more" line instead, so nothing is cut in half.
@@ -940,9 +938,6 @@ function MonthGrid({ data }: { data: CalData }) {
     () => eachDayOfInterval({ start: startOfWeek(startOfMonth(calCursor)), end: endOfWeek(endOfMonth(calCursor)) }),
     [calCursor],
   );
-  const draggedTask = drag && drag.kind !== "resize" && drag.taskId ? (data.byId.get(drag.taskId) ?? null) : null;
-  const deadline = draggedTask?.dueAt && Date.parse(draggedTask.dueAt) > nowMs ? startOfDay(new Date(draggedTask.dueAt)).getTime() : null;
-
   type Entry = { key: string; sort: number; event?: CalEvent; block?: CalBlock };
   const entriesByDay = useMemo(() => {
     const m = new Map<string, Entry[]>();
@@ -971,7 +966,7 @@ function MonthGrid({ data }: { data: CalData }) {
               key={k}
               role="button"
               tabIndex={0}
-              className={`ss-month-cell ${inMonth ? "" : "ss-outside"} ${deadline !== null && from > deadline ? "ss-past-deadline" : ""}`}
+              className={`ss-month-cell ${inMonth ? "" : "ss-outside"}`}
               data-today={isToday(d) || undefined}
               data-drop-date={inMonth ? from : undefined}
               onClick={() => {

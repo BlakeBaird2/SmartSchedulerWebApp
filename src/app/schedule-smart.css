@@ -1915,16 +1915,6 @@ button.ss-day-head:hover {
   opacity: 0.9;
 }
 /* Above the events, which stack from 1 up as they overlap (see layoutStack). */
-.ss-deadline-shade {
-  position: absolute;
-  z-index: 104;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  background: var(--ss-shade);
-  backdrop-filter: saturate(0.35);
-}
 .ss-deadline-line {
   position: absolute;
   z-index: 105;
@@ -2310,13 +2300,6 @@ button.ss-day-head:hover {
   color: var(--ss-today-fg);
   border-radius: 50%;
   background: var(--ss-today);
-}
-.ss-month-cell.ss-past-deadline {
-  background: #e8e8e4;
-  filter: saturate(0.35);
-}
-:root[data-theme="dark"] .ss-month-cell.ss-past-deadline {
-  background: #0d0d0d;
 }
 .ss-month-events {
   margin-top: 4px;
