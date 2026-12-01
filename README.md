@@ -374,7 +374,7 @@ public URL in an **incognito** window on a phone and a laptop (no login).
 
 Step-by-step checklist (including where to paste the URL): [`SUBMISSION_NOTES.md`](SUBMISSION_NOTES.md).
 
-**Public URL:** https://smartschedulerwebapp.vercel.app
+**Public URL:** https://schedulesmart.vercel.app (the old https://smartschedulerwebapp.vercel.app still works)
 
 **Docker:**
 

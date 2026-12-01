@@ -51,7 +51,7 @@ export function PlanSketch() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             </span>
-            <span className="mx-auto max-w-[60%] truncate rounded-md bg-surface px-3 py-0.5 text-[11px] text-muted">smartschedulerwebapp.vercel.app/app</span>
+            <span className="mx-auto max-w-[60%] truncate rounded-md bg-surface px-3 py-0.5 text-[11px] text-muted">schedulesmart.vercel.app/app</span>
             <span className="w-10" aria-hidden />
           </div>
           <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2.5">
