@@ -57,6 +57,26 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.token.email == email;
     }
 
+    // Feedback sent from the app (profile menu or Settings → About → Send feedback).
+    // Anyone using it can add a message: signed in, or signed in anonymously just to
+    // send it. Only these fields, at most 1,000 characters, and never changed after;
+    // only researchers can read them (or the project's owners, in the Firebase console).
+    match /feedback/{messageId} {
+      allow read: if isResearcher();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'message', 'view', 'mobile', 'userAgent', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.view is string
+        && request.resource.data.view.size() <= 40
+        && request.resource.data.mobile is bool
+        && request.resource.data.userAgent is string
+        && request.resource.data.userAgent.size() <= 300
+        && request.resource.data.createdAt == request.time;
+    }
+
     // Nothing else is readable or writable.
     match /{document=**} {
       allow read, write: if false;

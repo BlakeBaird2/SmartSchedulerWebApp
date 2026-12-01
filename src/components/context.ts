@@ -138,6 +138,8 @@ export interface AppContextValue {
   /** Open a task on the day it is planned or due. */
   reveal: (taskId: string) => void;
   openAddTask: () => void;
+  /** Opens Send feedback (FeedbackDialog). */
+  openFeedback: () => void;
   openClassTimes: () => void;
   /** Choose which classes from one school calendar (or all of them) are the student's. */
   openClassPicker: (feedId?: string | null) => void;

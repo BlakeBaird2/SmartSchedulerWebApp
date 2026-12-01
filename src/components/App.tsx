@@ -25,6 +25,7 @@ import { SettingsView } from "./SettingsView";
 import { HelpView } from "./HelpView";
 import { DetailPanel } from "./DetailPanel";
 import { AddTaskDialog } from "./AddTaskDialog";
+import { FeedbackDialog } from "./FeedbackDialog";
 import { withEventAt } from "@/lib/eventMoves";
 import { themeVars } from "@/lib/themes";
 import { isDateOnlyCorrection } from "@/lib/corrections";
@@ -325,6 +326,7 @@ export function App() {
   const [calCursor, setCalCursor] = useState(() => new Date());
   const [selected, setSelected] = useState<Selection>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [classTimesOpen, setClassTimesOpen] = useState(false);
   // Which calendar's classes are being chosen: one feed's id, null for all, undefined when closed.
   const [pickerFeed, setPickerFeed] = useState<string | null | undefined>(undefined);
@@ -930,6 +932,7 @@ export function App() {
       setSelected(null);
       setAddOpen(true);
     },
+    openFeedback: () => setFeedbackOpen(true),
     openClassTimes: () => setClassTimesOpen(true),
     openClassPicker: (feedId) => setPickerFeed(feedId ?? null),
     classTimesTipHidden: ui.hideClassTimesTip,
@@ -969,10 +972,11 @@ export function App() {
           )}
           {selected ? <DetailPanel selection={selected} onClose={() => setSelected(null)} /> : null}
           {addOpen ? <AddTaskDialog onClose={() => setAddOpen(false)} /> : null}
+          {feedbackOpen ? <FeedbackDialog onClose={() => setFeedbackOpen(false)} /> : null}
           {classTimesOpen ? <ClassTimesDialog onClose={() => setClassTimesOpen(false)} /> : null}
-          <AppTour blocked={Boolean(selected || addOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
-          <UnfinishedPrompt blocked={Boolean(selected || addOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
-          <SignInPrompt blocked={Boolean(selected || addOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
+          <AppTour blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
+          <UnfinishedPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
+          <SignInPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
         </div>
       )}
       <CloudChoiceDialog />

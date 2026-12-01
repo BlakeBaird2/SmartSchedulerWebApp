@@ -158,6 +158,33 @@ third-party cookies blocked.
 To undo, set `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` back to
 `<your-project>.firebaseapp.com` and redeploy.
 
+## Feedback from the app
+
+**Send feedback** (in the profile picture's menu, and in Settings → About) opens
+a box for up to 1,000 characters. Each message is saved as one document in the
+`feedback` collection: the message, which screen they were on, whether it was a
+phone, the browser, and when. Nothing about who sent it (people needn't be
+signed in; the app signs them in anonymously just to send it, as the
+usability study does).
+
+**Turn it on (once, about 2 minutes).** Nothing changes in Vercel: it uses the
+same four `NEXT_PUBLIC_FIREBASE_*` keys as signing in.
+
+1. Firebase console → **Build → Authentication → Sign-in method**. If
+   **Anonymous** isn't listed as Enabled, **Add new provider → Anonymous →
+   Enable → Save**. (It's already on if the usability study was set up.)
+2. **Build → Firestore Database → Rules**: replace everything with the whole of
+   [`firestore.rules`](firestore.rules) and **Publish**. The new part is the
+   `match /feedback/{messageId}` block; without it, sending fails with "We
+   couldn't send that just now".
+3. Check: on the live site, open the profile menu → **Send feedback**, send a
+   test message, and see it under **Firestore Database → Data → feedback**.
+
+**Reading it.** Firebase console → **Firestore Database → Data → feedback**.
+Each document is one message (newest have the latest `createdAt`). Anyone with
+access to the Firebase project can read them there; in the app, only accounts
+listed in `researchers` could (the same rule as the study results).
+
 ## How syncing behaves
 
 - The copy in the browser stays the one the app works from, so it opens
