@@ -161,7 +161,6 @@ export function SuggestionsPage() {
         <section className="ss-suggest-list" aria-labelledby="suggest-more-title">
           <div className="ss-suggest-list-head">
             <h2 id="suggest-more-title">Also worth scheduling</h2>
-            <p>Add any of these when you&apos;re ready. Scheduled work leaves this list.</p>
           </div>
           <ul>
             {more.map((item) => {

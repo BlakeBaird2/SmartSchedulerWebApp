@@ -18,7 +18,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import { seriesKey } from "@/lib/eventColors";
-import { inkFor } from "@/lib/themes";
+import { deepColor, inkFor } from "@/lib/themes";
 import { layoutStack } from "@/lib/layout";
 import type { CalEvent, FeedConfig, ScheduledBlock, Task } from "@/lib/types";
 import { clock, dayKey } from "@/lib/ui";
@@ -155,9 +155,11 @@ export function CalendarView() {
                   setPanelOpen(true);
                   if (phone) setCalMode("day");
                 }}
-                aria-label="Open suggestions"
+                aria-label="Open the planner"
+                title="Open the planner: your tasks, ready to drag onto the calendar"
               >
-                <SsIcon name="menu" />
+                <SsIcon name="spark" />
+                <span className="ss-open-panel-label">Planner</span>
               </button>
             ) : null}
             <div className="min-w-0">
@@ -617,7 +619,7 @@ function useEventLook(e: CalEvent): { kind: Kind; custom: string | null } {
 
 /** A colour of the student's own on an event, with text that reads on it. */
 function evVars(custom: string | null): React.CSSProperties {
-  return custom ? ({ "--ev": custom, "--ev-ink": inkFor(custom) } as React.CSSProperties) : {};
+  return custom ? ({ "--ev": custom, "--ev-ink": inkFor(custom), "--ev-deep": deepColor(custom) } as React.CSSProperties) : {};
 }
 
 /**
