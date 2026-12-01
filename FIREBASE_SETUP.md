@@ -27,7 +27,7 @@ downloaded.
 2. **Build → Authentication → Get started → Sign-in method → Google** → turn it
    on, pick a support email, **Save**.
 3. **Authentication → Settings → Authorized domains → Add domain**:
-   `smartschedulerwebapp.vercel.app` (and any other domain the app is served
+   `schedulesmart.vercel.app` (and any other domain the app is served
    from). `localhost` is already there for development.
 4. **Build → Firestore Database → Create database** → pick a location near your
    users (e.g. `nam5 (United States)`) → **Start in production mode** → Create.
@@ -80,7 +80,7 @@ Authentication → Sign-in method → Google → Enabled.
    (The first switch has to be on for the second to work. The app never asks
    for a password.)
 3. Authentication → **Settings → Authorized domains**: make sure
-   `smartschedulerwebapp.vercel.app` is listed (it already is if Google sign-in works).
+   `schedulesmart.vercel.app` is listed (it already is if Google sign-in works).
 4. Optional: Authentication → **Templates → Email address sign-in**: set the
    sender name to `Schedule Smart` so the email is easy to recognise. The
    link email comes from `noreply@<your-project>.firebaseapp.com`; ask testers
@@ -137,26 +137,41 @@ switch it on. Do them **in this order**, or Google sign-in breaks in between:
    (the `projectId`, e.g. `smart-scheduler-32091`), sign in with the account
    you use for Firebase, and under **OAuth 2.0 Client IDs** open **Web client
    (auto created by Google Service)**. Firebase made it for Google sign-in:
-   - **Authorized JavaScript origins**: add `https://smartschedulerwebapp.vercel.app`
+   - **Authorized JavaScript origins**: add `https://schedulesmart.vercel.app`
      if it isn't there.
    - **Authorized redirect URIs**: add
-     `https://smartschedulerwebapp.vercel.app/__/auth/handler`.
+     `https://schedulesmart.vercel.app/__/auth/handler`.
    - **Save**. It can take a few minutes to apply.
 2. **Apple** (only if Apple sign-in is on): in the Services ID's **Sign In with
-   Apple → Configure**, add the domain `smartschedulerwebapp.vercel.app` and the
-   return URL `https://smartschedulerwebapp.vercel.app/__/auth/handler`.
+   Apple → Configure**, add the domain `schedulesmart.vercel.app` and the
+   return URL `https://schedulesmart.vercel.app/__/auth/handler`.
 3. **Vercel:** **Settings → Environment Variables** → edit
    `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` for **Production only** and set it to
-   `smartschedulerwebapp.vercel.app` (no `https://`). Leave Preview on
+   `schedulesmart.vercel.app` (no `https://`). Leave Preview on
    `<your-project>.firebaseapp.com`, since preview addresses change. Then
    **Deployments → Redeploy**.
 
-To check: `https://smartschedulerwebapp.vercel.app/__/auth/handler` should show a
+To check: `https://schedulesmart.vercel.app/__/auth/handler` should show a
 blank Firebase page, not a 404. Then sign in with Google in a browser with
 third-party cookies blocked.
 
 To undo, set `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` back to
 `<your-project>.firebaseapp.com` and redeploy.
+
+### A new web address
+
+Adding an address in Vercel (Settings → Domains) isn't enough for signing in:
+until Firebase knows it, signing in there says "Sign-in isn't set up for
+…" (`auth/unauthorized-domain`). For each new address:
+
+1. Firebase → **Authentication → Settings → Authorized domains → Add domain**.
+2. If the app's main address changes, repeat the three steps above for it
+   (Google's redirect URI, Apple's return URL, then
+   `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and a redeploy).
+3. Optional: in Vercel → Settings → Domains, set the old address to redirect
+   to the new one, so everyone signs in at the same place. Anything saved only
+   in a browser (not signed in) stays with the old address, so sign in, or use
+   **Copy setup link**, before switching.
 
 ## Feedback from the app
 
