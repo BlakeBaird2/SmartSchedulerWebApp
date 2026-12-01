@@ -306,7 +306,7 @@ Keys keep a legacy `prio:` prefix for compatibility; the product name is **Smart
 
 | Key | Meaning |
 | --- | --- |
-| `prio:tour` | Set when the walkthrough is finished or skipped. It only runs when asked for (Settings → About, or `/app#tour`). |
+| `prio:tour` | Set when the walkthrough is finished or skipped. It only runs when asked for (Settings → Help & about, or `/app#tour`). |
 | `prio:ws` | Calendars and choices, including scheduled time, estimates, event colours and what happens to unfinished work. Calendars here + finished setup = returning user. |
 | `prio:new` | Work a class calendar added since you last looked (task id → when it showed up). |
 | `prio:ui` | Includes `setupDone`, current view, and settings sub-panel. |

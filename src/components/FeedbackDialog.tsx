@@ -8,7 +8,7 @@ import { feedbackAvailable, sendFeedback } from "./feedback";
 import { Button, Dialog, DialogActions } from "./ui";
 
 /**
- * Send feedback (from the profile menu, or Settings → About): a thank-you, one
+ * Send feedback (from the profile menu, or Settings → Help & about): a thank-you, one
  * box for the message (up to FEEDBACK_MAX characters, with a count), and Send.
  * It goes to the team's Firebase project (feedback.ts); a message that can't be
  * sent stays in the box with a note, so nothing typed is lost.

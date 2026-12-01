@@ -160,7 +160,7 @@ To undo, set `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` back to
 
 ## Feedback from the app
 
-**Send feedback** (in the profile picture's menu, and in Settings → About) opens
+**Send feedback** (in the profile picture's menu, and in Settings → Help & about) opens
 a box for up to 1,000 characters. Each message is saved as one document in the
 `feedback` collection: the message, which screen they were on, whether it was a
 phone, the browser, and when. Nothing about who sent it (people needn't be

@@ -14,7 +14,7 @@ Class times, Alerts, Import, Prototype notice, Design library.
 **What it is:** `src/components/ui`. A small set of React components styled with
 Tailwind CSS and Lucide icons, drawn as a low-fidelity wireframe. Every part is shown
 live at **`/design`**, with when to use it, its rules, why it exists, and which
-screens use it. The page is linked from Settings → About and from the home page footer.
+screens use it. Open it at its address, `/design`.
 
 **Root user outcome it serves:** students spend their free time doing work, not
 figuring out what work to do. The core parts are FreeGapBlock, TaskCard, Checkbox
@@ -436,7 +436,7 @@ browser window turned three-quarters in 3D, with a "Preview" tag and the caption
 
 **A way back from sample data.** Opening `/` with sample data no longer jumps
 into the app, and the sample-data banner has **Back to home page** (a home icon on
-phones). Settings → About has **Home page** too.
+phones). Settings → Help & about has **Home page** too.
 
 **Smart events for user testing.** The important actions (task completed, task
 added, Add task opened, calendar added, setup finished, sample data started,
@@ -445,7 +445,7 @@ announced three ways: `?event=task-completed` in the address (a success URL for
 UXtweak or Maze), a push to `window.dataLayer` (Google Tag Manager, Hotjar), and
 a `smartscheduler:event` DOM event. Their buttons carry `data-smart-event`. Each
 screen also has its own address (`/app?view=calendar`), so the browser Back button
-works. Settings → About shows the session's events for facilitators.
+works.
 
 Not done: tying in an audience beyond college students (our professor called it
 optional).

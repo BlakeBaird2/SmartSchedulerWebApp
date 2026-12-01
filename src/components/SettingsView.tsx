@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Palette, ArrowRight, CalendarDays, CircleHelp, CircleUserRound, Clock, Compass, Timer, type LucideIcon, Copy, LayoutTemplate, MessageSquareHeart, RefreshCw, RotateCcw, Sparkles, House } from "lucide-react";
+import { Palette, ArrowRight, BookOpen, CalendarDays, CircleHelp, CircleUserRound, Clock, Compass, Timer, type LucideIcon, Copy, MessageSquareHeart, RefreshCw, RotateCcw, Sparkles, House } from "lucide-react";
 import { encodeSetup } from "@/lib/workspace";
 import { ASSIGNMENT_TYPES, type AssignmentType, type UnfinishedPolicy } from "@/lib/types";
 import { clockRange, duration, typeIconClass, typeMeta } from "@/lib/ui";
@@ -12,10 +12,9 @@ import { HoursForm, WeeklyEditor } from "./ScheduleSettings";
 import { ClassTimesEditor } from "./ClassTimes";
 import { resetEverything } from "./store";
 import { startTour } from "./AppTour";
-import { EventLog } from "./EventLog";
 import { Button, ButtonLink, Card, CardHeader, TextButton } from "./ui";
 import { AccountCard } from "./Account";
-import { cloudAvailable } from "./cloud";
+import { cloudAvailable, useCloud } from "./cloud";
 import { ColorsPanel } from "./ColorSettings";
 
 function Section({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
@@ -36,7 +35,7 @@ export const SETTINGS_SECTIONS: { id: SettingsPanel; label: string; hint: string
   { id: "colors", label: "Appearance", hint: "Light or dark, how planned tasks look, and colours", icon: Palette },
   { id: "schedule", label: "Schedule", hint: "Working hours and weekly busy times", icon: Clock },
   { id: "estimates", label: "How long things take", hint: "Default estimates by kind of work", icon: Timer },
-  { id: "about", label: "About, Help & walkthrough", hint: "Help, walkthrough, design library", icon: CircleHelp },
+  { id: "about", label: "Help & about", hint: "Help, the walkthrough, feedback and the home page", icon: CircleHelp },
 ];
 
 /**
@@ -48,7 +47,7 @@ export const SETTINGS_SECTIONS: { id: SettingsPanel; label: string; hint: string
  * you never lose your place.
  *
  * On phones it stays a list of sections, each opening as its own page with a
- * "‹ Settings" link back (the phone layout will be redesigned separately).
+ * "‹ Settings" link back.
  */
 export function SettingsView() {
   const { settingsPanel } = useApp();
@@ -82,7 +81,7 @@ export function SettingsView() {
 
 /** Computer only: the sections, always visible, with the open one highlighted. */
 function SettingsSidebar({ active }: { active: SettingsPanel }) {
-  const { setSettingsPanel, setView } = useApp();
+  const { setSettingsPanel } = useApp();
   return (
     <aside className="hidden md:block md:sticky md:top-32 lg:top-20">
       <nav className="card p-2" aria-label="Settings sections">
@@ -112,11 +111,6 @@ function SettingsSidebar({ active }: { active: SettingsPanel }) {
           })}
         </ul>
       </nav>
-      <div className="mt-3 px-1 flex flex-col items-start gap-1">
-        <Button variant="quiet" size="sm" icon={CircleHelp} onClick={() => setView("help")}>
-          Open Help
-        </Button>
-      </div>
     </aside>
   );
 }
@@ -140,15 +134,9 @@ function SectionHeading({ id }: { id: SettingsPanel }) {
 
 /** Phones: the list of sections, each opening as its own page. */
 function SettingsHub() {
-  const { setSettingsPanel, setView } = useApp();
+  const { setSettingsPanel } = useApp();
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Button icon={CircleHelp} onClick={() => setView("help")}>
-          Open Help
-        </Button>
-      </div>
-
       <nav className="space-y-2" aria-label="Settings sections">
         {SETTINGS_SECTIONS.map((item) => (
           <button
@@ -265,10 +253,7 @@ function DeletedItems() {
   );
 }
 
-/**
- * The student's own ranking of their classes. Work due at the same moment (most
- * class work is due at 11:59 PM) is listed by it on the to-do list.
- */
+/** Working hours, weekly busy times, and what happens to work that wasn't finished. */
 function SchedulePanel() {
   return (
     <div className="space-y-4">
@@ -331,7 +316,7 @@ function EstimatesPanel() {
     update((w) => ({ ...w, prefs: { ...w.prefs, estimates: { ...w.prefs.estimates, [type]: minutes } } }));
 
   return (
-    <Section title="How long things take" hint="Starting estimates for each kind of work. Change any single item by opening it.">
+    <Section title="Estimates by kind of work" hint="Where each new item starts. Change any single item by opening it.">
       <div className="divide-y divide-line">
         {ASSIGNMENT_TYPES.map((t) => {
           const meta = typeMeta(t);
@@ -365,6 +350,7 @@ function EstimatesPanel() {
 /** Account: who's signed in (or Sign in), another device, and starting over. */
 function AccountPanel() {
   const { ws, setSettingsPanel } = useApp();
+  const signedIn = Boolean(useCloud().user);
   const [copied, setCopied] = useState(false);
 
   const copySetup = async () => {
@@ -390,8 +376,8 @@ function AccountPanel() {
           title="Use Schedule Smart on another device"
           hint={
             cloudAvailable
-              ? "Or, without signing in: copy a setup link and open it on your other device. It copies your setup once, and holds your private calendar links, so only send it to yourself."
-              : "Copy a setup link and open it on your phone or laptop. It holds your private calendar links, so only send it to yourself. Nothing is uploaded to a server account."
+              ? "No account needed: copy a setup link and open it on your other device. It copies your setup once and includes your private calendar links, so only send it to yourself."
+              : "Copy a setup link and open it on your phone or laptop. It includes your private calendar links, so only send it to yourself."
           }
         >
           <Button icon={Copy} onClick={copySetup} aria-live="polite">
@@ -409,9 +395,9 @@ function AccountPanel() {
       <Section
         title="Start over"
         hint={
-          cloudAvailable
+          signedIn
             ? "Removes your calendars and everything you've set from this browser, and signs you out here. Your account's copy stays until you delete it above."
-            : "Removes your calendars and everything you've set from this browser. Nothing is stored anywhere else."
+            : "Removes your calendars and everything you've set from this browser."
         }
       >
         <Button
@@ -428,35 +414,53 @@ function AccountPanel() {
   );
 }
 
+/** Help, the walkthrough, feedback and the home page: one row each, its button on the right. */
 function AboutPanel() {
   const { setView, openFeedback } = useApp();
   return (
-    <Section title="About Schedule Smart" hint="A four-step walkthrough, how planning works, and the parts the app is built from.">
-      <div className="flex gap-2 flex-wrap">
+    <div className="space-y-4">
+      <Section title="Get help">
+        <div className="divide-y divide-line">
+          <AboutRow icon={BookOpen} title="Help" hint="How planning works, and answers to common questions.">
+            <Button size="sm" trailingIcon={ArrowRight} onClick={() => setView("help")}>
+              Open Help
+            </Button>
+          </AboutRow>
+          <AboutRow icon={Compass} title="Walkthrough" hint="A quick four-step tour of Schedule Smart.">
+            <Button size="sm" onClick={startTour}>
+              Show the walkthrough
+            </Button>
+          </AboutRow>
+        </div>
+      </Section>
+      <Section title="Feedback" hint="Every idea, frustration and kind word helps us make Schedule Smart better. We read every message.">
         <Button variant="primary" icon={MessageSquareHeart} onClick={openFeedback}>
           Send feedback
         </Button>
-        <Button trailingIcon={ArrowRight} onClick={() => setView("help")}>
-          Open Help
-        </Button>
-        <Button icon={Compass} onClick={startTour}>
-          Show the walkthrough
-        </Button>
+      </Section>
+      <Section title="About Schedule Smart" hint="What it does, who it's for, and how to get started.">
         <ButtonLink href="/about" icon={House}>
           Home page
         </ButtonLink>
-        <ButtonLink href="/design" icon={LayoutTemplate}>
-          Design library
-        </ButtonLink>
+      </Section>
+    </div>
+  );
+}
+
+function AboutRow({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint: string; children: React.ReactNode }) {
+  return (
+    // On phones the button sits under its words, so neither gets squeezed.
+    <div className="flex items-start sm:items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <span className="grid place-items-center h-9 w-9 shrink-0 rounded-lg bg-surface-2 text-muted" aria-hidden>
+        <Icon size={17} />
+      </span>
+      <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold">{title}</div>
+          <p className="text-xs text-muted mt-0.5">{hint}</p>
+        </div>
+        <div className="mt-2 sm:mt-0 shrink-0">{children}</div>
       </div>
-      {/* For user tests: the smart events this tab has fired, so a facilitator can check what a tester did. */}
-      <details className="mt-4 rounded-xl border border-line px-3 py-2">
-        <summary className="cursor-pointer text-sm font-semibold">Smart events in this session (for user testing)</summary>
-        <p className="mt-1 mb-2 text-xs text-muted leading-relaxed">
-          Key actions add <code>?event=…</code> to the address and push to <code>window.dataLayer</code>, so testing tools can count a task as done.
-        </p>
-        <EventLog />
-      </details>
-    </Section>
+    </div>
   );
 }
