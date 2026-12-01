@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CLASSIC_THEME, colorDistance, contrast, CUSTOM_THEME, DARK_INK, deepShare, DEFAULT_THEME, inkFor, LIGHT_INK, mixColors, readable, sanitizeColorPrefs, THEME_ROLES, THEMES, themeColors, themeVars } from "../themes";
 
-test("there are 7 to 11 themes, each with a unique id", () => {
-  assert.ok(THEMES.length >= 7 && THEMES.length <= 11, String(THEMES.length));
+test("there are 7 to 12 themes, each with a unique id", () => {
+  assert.ok(THEMES.length >= 7 && THEMES.length <= 12, String(THEMES.length));
   assert.equal(new Set(THEMES.map((t) => t.id)).size, THEMES.length);
 });
 
@@ -27,12 +27,13 @@ for (const t of THEMES.filter((t) => t.id !== CLASSIC_THEME)) {
   });
 }
 
-test("Calm is the default: soft colours, with the slate tasks colour the one that stands out", () => {
+test("Calm is the default: Classic's colours made soft, with the indigo tasks colour the one that stands out", () => {
   assert.equal(DEFAULT_THEME, "calm");
   assert.equal(THEMES[0].id, "calm");
-  assert.deepEqual(THEMES[0].colors, { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" });
-  assert.equal(inkFor("#abdafc"), DARK_INK, "pale colours take dark text");
-  assert.equal(inkFor("#607196"), LIGHT_INK);
+  assert.deepEqual(THEMES[0].colors, { school: "#ef8b5f", work: "#60b3ec", personal: "#6cc594", tasks: "#606ea3" });
+  for (const c of ["#ef8b5f", "#60b3ec", "#6cc594"]) assert.equal(inkFor(c), DARK_INK, `${c}: soft colours take dark text`);
+  assert.equal(inkFor("#606ea3"), LIGHT_INK);
+  assert.ok(THEMES.some((th) => th.id === "rosewater"), "the rose pastels stay as a theme");
 });
 
 test("a deep shade keeps most of a mid colour, and mixes more ink into a pale one", () => {
@@ -56,7 +57,7 @@ test("Classic leaves the stylesheet's colours alone; other themes set them", () 
   assert.equal(vars["--ss-planned"], "#ff9770");
   assert.match(vars["--ss-planned-deep"], /^color-mix\(in oklab, #ff9770 \d+%, var\(--ss-ink\)\)$/);
   const calm = themeVars({ theme: DEFAULT_THEME, custom: null, calendars: {}, planned: "soft" });
-  assert.equal(calm["--ss-personal"], "#abdafc");
+  assert.equal(calm["--ss-personal"], "#6cc594");
   assert.equal(calm["--ss-personal-ink"], DARK_INK);
 });
 

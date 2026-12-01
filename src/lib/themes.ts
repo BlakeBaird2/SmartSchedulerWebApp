@@ -8,8 +8,9 @@
  * The themes are popular palettes from coolors.co, vivid and clearly apart.
  * Every one keeps text on its colours readable (at least 4.5:1, the WCAG AA
  * level for normal text, with white or near-black text, whichever reads better)
- * and its four colours easy to tell apart. Calm, the default, is soft and
- * relaxing; Classic is Google Calendar's own colours with white text, as before.
+ * and its four colours easy to tell apart. Calm, the default, is Classic's
+ * colours made soft; Classic is Google Calendar's own colours with white text,
+ * as before.
  */
 
 export type ThemeRole = "school" | "work" | "personal" | "tasks";
@@ -35,11 +36,14 @@ export interface ThemePreset {
 export const CLASSIC_THEME = "google";
 
 export const THEMES: ThemePreset[] = [
-  // The default: soft, relaxing colours, four from coolors.co/palette/00916e-607196-edcb96-abdafc-d88c9a.
-  // Pastel events take dark text; the slate tasks colour keeps work you scheduled the one that stands out.
-  { id: "calm", name: "Calm", blurb: "Old rose, apricot, icy blue, slate", colors: { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" } },
+  // The default: Classic's colour for each role (orange school, blue work, green personal, violet tasks),
+  // softened halfway toward Rosewater's pastels in OKLCH. The events take dark text; the deeper indigo
+  // keeps work you scheduled the one that stands out.
+  { id: "calm", name: "Calm", blurb: "Soft tangerine, sky, sage, indigo", colors: { school: "#ef8b5f", work: "#60b3ec", personal: "#6cc594", tasks: "#606ea3" } },
   { id: CLASSIC_THEME, name: "Classic", blurb: "Google Calendar's colours", colors: { school: "#f4511e", work: "#039be5", personal: "#33b679", tasks: "#7986cb" }, ink: "#ffffff" },
   // The rest are popular palettes from coolors.co, used as they are (the address is each palette's colours).
+  // coolors.co/palette/00916e-607196-edcb96-abdafc-d88c9a (four of its five)
+  { id: "rosewater", name: "Rosewater", blurb: "Old rose, apricot, icy blue, slate", colors: { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" } },
   // coolors.co/palette/ff595e-ffca3a-8ac926-1982c4-6a4c93
   { id: "spark", name: "Bright Spark", blurb: "Cherry, cobalt, lime, sunshine", colors: { school: "#ff595e", work: "#1982c4", personal: "#8ac926", tasks: "#ffca3a" } },
   // coolors.co/palette/ffbe0b-fb5607-ff006e-8338ec-3a86ff
