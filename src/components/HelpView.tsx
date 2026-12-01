@@ -19,8 +19,8 @@ export function HelpView() {
   return (
     <div className="max-w-2xl space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
-        <Button icon={ArrowLeft} onClick={() => setView("suggest")}>
-          Back to suggestions
+        <Button icon={ArrowLeft} onClick={() => setView("calendar")}>
+          Back to calendar
         </Button>
         <Button
           onClick={() => {

@@ -47,7 +47,8 @@ export function startDemo() {
   writeStored(KEYS.workspace, JSON.stringify(demoWorkspace()));
   writeStored(KEYS.snapshot, null);
   writeStored(KEYS.changes, null);
-  writeStored(KEYS.ui, JSON.stringify({ view: "suggest", setupDone: true }));
+  // Sample data opens on the calendar with the planner open beside it.
+  writeStored(KEYS.ui, JSON.stringify({ view: "calendar", setupDone: true, calSidebar: true }));
   writeFirstAha("ready");
   trackEvent("sample_data_started");
 }
@@ -146,7 +147,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
                   onClick={hasClasses ? () => setStep(2) : onFinish}
                   data-smart-event={hasClasses ? undefined : "setup_finished"}
                 >
-                  {hasClasses || ws.feeds.length === 0 ? "Continue" : "See suggestions"}
+                  {hasClasses || ws.feeds.length === 0 ? "Continue" : "Open my calendar"}
                 </Button>
               </div>
             </div>
@@ -166,7 +167,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
                 Back
               </Button>
               <Button variant="primary" trailingIcon={ArrowRight} className="w-full sm:w-auto sm:ml-auto" onClick={onFinish} data-smart-event="setup_finished">
-                See suggestions
+                Open my calendar
               </Button>
             </div>
           </Card>
