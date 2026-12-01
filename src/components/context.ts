@@ -11,6 +11,8 @@ import type { LookAhead, TodoScope, TodoSort } from "@/lib/todos";
 
 /** Tasks as one list, or as several side by side. */
 export type TasksLayout = "list" | "split";
+/** Where the open planner sits on a phone: across the top (the default) or down the left, beside the calendar. */
+export type PlannerPhoneLayout = "top" | "left";
 
 /** The main views of the prototype, plus Settings and Help from the profile menu. */
 export type View = "suggest" | "calendar" | "tasks" | "due" | "settings" | "help";
@@ -125,6 +127,9 @@ export interface AppContextValue {
   /** The same on a phone, where they start folded to leave room for the work itself. */
   plannerFiltersPhone: boolean;
   setPlannerFiltersPhone: (open: boolean) => void;
+  /** Where the open planner sits on a phone (Settings → Appearance): across the top, or down the left. */
+  plannerPhone: PlannerPhoneLayout;
+  setPlannerPhone: (layout: PlannerPhoneLayout) => void;
   /** Mark done and optionally show the completion success panel. */
   completeTask: (task: Task, opts?: { celebrate?: boolean }) => void;
   calCursor: Date;

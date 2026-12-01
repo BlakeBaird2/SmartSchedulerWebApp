@@ -97,20 +97,22 @@ type CalData = ReturnType<typeof useCalendarData>;
 
 /** The calendar page: the planner on the left, the calendar on the right. */
 export function CalendarView() {
-  const { calMode, setCalMode, calCursor, setCalCursor, calSidebar: panelOpen, setCalSidebar: setPanelOpen, setSettingsPanel } = useApp();
+  const { calMode, setCalMode, calCursor, setCalCursor, calSidebar: panelOpen, setCalSidebar: setPanelOpen, setSettingsPanel, plannerPhone } = useApp();
   const phone = useNarrow();
   const tiny = useTiny();
   const data = useCalendarData();
   const today = new Date();
 
-  // Phones: the week shows three days at a time, or one beside the open planner (the two
-  // split the screen side by side, so work can be dragged straight onto the day).
+  // Phones: the open planner drops down across the top (the calendar keeps the full width
+  // below it) or, if chosen in Settings → Appearance, sits down the left beside one day.
+  const beside = phone && panelOpen && plannerPhone === "left";
+  // Phones: the week shows three days at a time, or one beside the planner.
   const days = useMemo(() => {
     if (calMode === "day") return [startOfDay(calCursor)];
-    if (phone) return Array.from({ length: panelOpen ? 1 : 3 }, (_, i) => addDays(startOfDay(calCursor), i));
+    if (phone) return Array.from({ length: beside ? 1 : 3 }, (_, i) => addDays(startOfDay(calCursor), i));
     // The whole week, Sunday to Saturday.
     return eachDayOfInterval({ start: startOfWeek(calCursor, WEEK), end: endOfWeek(calCursor, WEEK) });
-  }, [calMode, calCursor, phone, panelOpen]);
+  }, [calMode, calCursor, phone, beside]);
 
   const step = (dir: number) => {
     if (calMode === "month") setCalCursor(addMonths(calCursor, dir));
@@ -124,7 +126,7 @@ export function CalendarView() {
   // Phones: just the month, as Google Calendar's app does (the year too, outside this one),
   // and its short name ("Nov") beside the open planner or on the narrowest phones. The dates
   // already show along the top.
-  const month = tiny || (phone && panelOpen) ? "MMM" : "MMMM";
+  const month = tiny || beside ? "MMM" : "MMMM";
   const monthOnly = format(days[0], isSameYear(days[0], today) ? month : `${month} yyyy`);
   const fullTitle =
     calMode === "month"
@@ -137,7 +139,7 @@ export function CalendarView() {
   const title = phone ? monthOnly : fullTitle;
 
   return (
-    <div className={`ss-calendar-page ${panelOpen ? "" : "ss-panel-closed"}`}>
+    <div className={`ss-calendar-page ${panelOpen ? "" : "ss-panel-closed"}`} data-planner={plannerPhone}>
       {panelOpen ? (
         <PlannerPanel
           onClose={() => {

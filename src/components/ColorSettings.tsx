@@ -1,9 +1,10 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { CalendarRange, Check, ChevronDown, Moon, Palette, Sun, SquareCheckBig, type LucideIcon } from "lucide-react";
 import { EVENT_COLORS } from "@/lib/eventColors";
 import { CUSTOM_THEME, PLANNED_STYLES, presetById, readable, ROLE_LABEL, THEME_ROLES, THEMES, themeColors, inkFor, type PlannedStyle, type ThemeColors, type ThemeRole } from "@/lib/themes";
-import { useApp } from "./context";
+import { useApp, type PlannerPhoneLayout } from "./context";
 import { useTheme } from "./store";
 import { Card, CardHeader, ColorSwatches, SegmentedControl } from "./ui";
 
@@ -149,6 +150,8 @@ export function ColorsPanel() {
         />
       </Section>
 
+      <PlannerPlacement />
+
       <Group icon={SquareCheckBig} title="Planned tasks" hint="How work you plan onto your calendar looks" value={plannedName}>
         <div className="ss-style-grid" role="radiogroup" aria-label="How planned tasks look">
           {PLANNED_STYLES.map((st) => (
@@ -261,5 +264,62 @@ export function ColorsPanel() {
         </Group>
       ) : null}
     </div>
+  );
+}
+
+/** Phones and small tablets: the screens where the planner's place can be chosen (the calendar's 820px). */
+const PHONE_LAYOUT_QUERY = "(max-width: 820px)";
+function subscribePhoneLayout(cb: () => void) {
+  const q = window.matchMedia(PHONE_LAYOUT_QUERY);
+  q.addEventListener("change", cb);
+  return () => q.removeEventListener("change", cb);
+}
+
+const PLACEMENTS: { id: PlannerPhoneLayout; name: string; blurb: string }[] = [
+  { id: "top", name: "Across the top", blurb: "Drops down over the calendar. Pull a task down onto your day." },
+  { id: "left", name: "On the left", blurb: "Beside one day of the calendar. Swipe a task across onto it." },
+];
+
+/**
+ * Phones only: where the planner opens on the calendar, with a small drawing of
+ * each. Kept here, out of the way, so the phone's calendar screen stays clean.
+ */
+function PlannerPlacement() {
+  const { plannerPhone, setPlannerPhone } = useApp();
+  const phone = useSyncExternalStore(
+    subscribePhoneLayout,
+    () => window.matchMedia(PHONE_LAYOUT_QUERY).matches,
+    () => false,
+  );
+  if (!phone) return null;
+  return (
+    <Section title="Planner on your phone" hint="Where the planner opens on the calendar.">
+      <div className="ss-placement-grid" role="radiogroup" aria-label="Where the planner opens on your phone">
+        {PLACEMENTS.map((p) => {
+          const picked = plannerPhone === p.id;
+          return (
+            <button key={p.id} type="button" role="radio" aria-checked={picked} onClick={() => setPlannerPhone(p.id)} className={`ss-placement ${picked ? "is-picked" : ""}`}>
+              {/* A little phone: the planner (blue) and the calendar (lines), placed as this choice places them. */}
+              <span className="ss-placement-phone" data-layout={p.id} aria-hidden>
+                <span className="ss-placement-planner">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="ss-placement-cal">
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <span className="ss-placement-name">
+                {p.name}
+                {picked ? <Check size={15} aria-label="In use" /> : null}
+              </span>
+              <span className="ss-placement-blurb">{p.blurb}</span>
+            </button>
+          );
+        })}
+      </div>
+    </Section>
   );
 }
