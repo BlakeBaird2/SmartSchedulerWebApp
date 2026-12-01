@@ -343,8 +343,8 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 /**
  * Opens the planner when it's closed, from the calendar's top left: solid blue
  * with the planner's sparkle and name, so a new user can't miss it. (Open, the
- * planner closes from the light red × square in its own top-right corner, on
- * the same row and at exactly the same height.)
+ * planner closes from the grey × square in its own top-right corner, on the
+ * same row and at exactly the same height.)
  */
 export function OpenPlannerButton({ onClick }: { onClick: () => void }) {
   return (
