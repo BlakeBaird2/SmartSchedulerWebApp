@@ -5697,24 +5697,6 @@ section.ss-due-page {
 .ss-home-actions .ss-home-quiet:hover {
   background: var(--ss-chip);
 }
-/* The hand-drawn arrow to Get started, from the left; on a computer only. */
-/* Its tip level with the middle of Get started. */
-.ss-home-pointer {
-  position: absolute;
-  right: calc(100% + 8px);
-  top: -12px;
-  width: 104px;
-  height: 61px;
-  overflow: visible;
-  pointer-events: none;
-}
-.ss-home-pointer path {
-  fill: none;
-  stroke: var(--ss-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .ss-home-hero > p.ss-home-note {
   margin-top: 16px;
   color: var(--ss-faint);
@@ -5755,10 +5737,9 @@ section.ss-due-page {
 }
 
 /*
- * "Too many places to check?": hand-drawn calendar icons in a low arch, and
- * hand-drawn arrows curving down from each into the laptop, which
- * follows straight on (CalendarFunnel.tsx). The art is 1000 × 330, about as wide as the
- * laptop, so the arrows land on it; the icons sit on it by percentage.
+ * "Too many calendars?": the calendar icons in a low arch, just above the
+ * laptop, which follows straight on (CalendarFunnel.tsx). The art is
+ * 1000 × 205, about as wide as the laptop; the icons sit on it by percentage.
  */
 .ss-funnel {
   margin: 0 auto;
@@ -5766,28 +5747,8 @@ section.ss-due-page {
 .ss-funnel-art {
   position: relative;
   max-width: 1000px;
-  margin: 26px auto 0;
-  aspect-ratio: 1000 / 330;
-}
-.ss-funnel-art > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.ss-funnel-arrow path {
-  fill: none;
-  stroke: var(--ss-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-@media (max-width: 560px) {
-  .ss-funnel-arrow path {
-    stroke-width: 2;
-  }
+  margin: 22px auto 0;
+  aspect-ratio: 1000 / 205;
 }
 .ss-funnel-icon {
   position: absolute;
@@ -5801,41 +5762,14 @@ section.ss-due-page {
 :root[data-theme="dark"] .ss-funnel-icon {
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
 }
-/* As the section scrolls into view: the icons settle in and each arrow draws itself down to the laptop. */
+/* As the section scrolls into view: the icons settle in. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .ss-funnel-arrow > path:first-child {
-      animation: ss-funnel-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 45%;
-    }
-    .ss-funnel-head {
-      animation: ss-funnel-show linear both;
-      animation-timeline: view();
-      animation-range: cover 40% cover 47%;
-    }
     .ss-funnel-icon {
       animation: ss-funnel-settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-  }
-}
-/* From no dash to one as long as the whole line (pathLength 1), with no gap left at the end. */
-@keyframes ss-funnel-draw {
-  from {
-    stroke-dasharray: 0 1;
-  }
-  to {
-    stroke-dasharray: 1 0;
-  }
-}
-@keyframes ss-funnel-show {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 @keyframes ss-funnel-settle {
@@ -5849,7 +5783,7 @@ section.ss-due-page {
   }
 }
 
-/* The calendar page on a laptop, straight under the arrows. */
+/* The calendar page on a laptop, straight under the icons. */
 .ss-devices {
   max-width: 940px;
   margin: 0 auto;
@@ -5904,23 +5838,34 @@ section.ss-due-page {
   }
 }
 @media (min-width: 821px) and (max-height: 1050px) {
+  /* Less empty space above the tagline, so the page can sit closer. */
+  .ss-home-tagline {
+    padding-top: 32px;
+  }
+}
+@media (min-width: 821px) and (max-height: 1050px) {
   .ss-home main {
-    zoom: 0.82;
+    zoom: 0.94;
   }
 }
 @media (min-width: 821px) and (max-height: 960px) {
   .ss-home main {
-    zoom: 0.76;
+    zoom: 0.9;
   }
 }
 @media (min-width: 821px) and (max-height: 890px) {
   .ss-home main {
-    zoom: 0.68;
+    zoom: 0.85;
+  }
+}
+@media (min-width: 821px) and (max-height: 850px) {
+  .ss-home main {
+    zoom: 0.8;
   }
 }
 @media (min-width: 821px) and (max-height: 800px) {
   .ss-home main {
-    zoom: 0.6;
+    zoom: 0.7;
   }
 }
 
@@ -5947,9 +5892,6 @@ section.ss-due-page {
   }
   .ss-home-hero h2 {
     font-size: 36px;
-  }
-  .ss-home-pointer {
-    display: none;
   }
   .ss-home-hero > p {
     font-size: 16px;
