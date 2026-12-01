@@ -185,7 +185,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
           <div className="ss-aside-title">
             <h1 id="planner-title">Plan your open time</h1>
             <button type="button" className="ss-planner-close" onClick={onClose} aria-label="Close the planner" title="Close the planner">
-              <SsIcon name="x" size={15} /> Close
+              <SsIcon name="x" size={18} />
             </button>
           </div>
           {/* Phones drop the standing hint for room; "Drag to schedule" over the list says it. */}
@@ -195,40 +195,43 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 
       <NextUpCard tasks={todos} />
 
-      <button className="ss-primary ss-planner-add" onClick={openAddTask} data-smart-event="add_task_opened" aria-label="New event or task">
-        <SsIcon name="plus" /> New
-      </button>
+      {/* New and Search side by side, half each. (Phones keep New in the planner's top row and leave search to Tasks.) */}
+      <div className="ss-planner-actions">
+        <button className="ss-primary ss-planner-add" onClick={openAddTask} data-smart-event="add_task_opened" aria-label="New event or task">
+          <SsIcon name="plus" /> New
+        </button>
 
-      <form
-        className="ss-planner-search"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQuery(draft);
-        }}
-      >
-        <SsIcon name="search" size={16} />
-        <input
-          type="search"
-          enterKeyHint="search"
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            // Emptying the box goes straight back to the list.
-            if (!e.target.value.trim()) setQuery("");
+        <form
+          className="ss-planner-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQuery(draft);
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") clearSearch();
-          }}
-          placeholder="Search all tasks"
-          aria-label="Search all tasks, then press Enter"
-        />
-        {draft ? (
-          <button type="button" className="ss-planner-search-clear" onClick={clearSearch} aria-label="Clear the search">
-            <SsIcon name="x" size={14} />
-          </button>
-        ) : null}
-      </form>
+        >
+          <SsIcon name="search" size={16} />
+          <input
+            type="search"
+            enterKeyHint="search"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              // Emptying the box goes straight back to the list.
+              if (!e.target.value.trim()) setQuery("");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") clearSearch();
+            }}
+            placeholder="Search tasks"
+            aria-label="Search all tasks, then press Enter"
+          />
+          {draft ? (
+            <button type="button" className="ss-planner-search-clear" onClick={clearSearch} aria-label="Clear the search">
+              <SsIcon name="x" size={14} />
+            </button>
+          ) : null}
+        </form>
+      </div>
 
       <div className="ss-filters" data-collapsed={!plannerFilters || undefined}>
         <button
@@ -340,8 +343,8 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 /**
  * Opens the planner when it's closed, from the calendar's top left: solid blue
  * with the planner's sparkle and name, so a new user can't miss it. (Open, the
- * planner closes from the light red Close in its own top-right corner, on the
- * same row and at the same height.)
+ * planner closes from the light red × square in its own top-right corner, on
+ * the same row and at exactly the same height.)
  */
 export function OpenPlannerButton({ onClick }: { onClick: () => void }) {
   return (
