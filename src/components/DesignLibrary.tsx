@@ -820,7 +820,7 @@ function Inputs() {
         id="segmented"
         name="SegmentedControl"
         summary="Pick exactly one of a few options."
-        use="The main views (Plan, Calendar, Upcoming), Month / Week / Day, the plan's day picker, light or dark."
+        use="The main views (Plan, Calendar, Upcoming), Day / Week / Month, the plan's day picker, light or dark."
         rules={["The chosen option is boxed, shaded and underlined: clear without colour.", "Labels are words, with an icon only as a helper."]}
         why="The same control for every “pick one” choice means switching views works the same way everywhere."
         usedIn="Header, Calendar, Plan, Settings"
@@ -830,9 +830,9 @@ function Inputs() {
           value={range}
           onChange={setRange}
           options={[
-            { id: "month", label: "Month" },
-            { id: "week", label: "Week" },
             { id: "day", label: "Day" },
+            { id: "week", label: "Week" },
+            { id: "month", label: "Month" },
           ]}
         />
       </Entry>
