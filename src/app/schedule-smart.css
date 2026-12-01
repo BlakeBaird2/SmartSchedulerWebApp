@@ -5533,6 +5533,122 @@ section.ss-due-page {
   }
 }
 
+/*
+ * Phones: Suggest, Calendar and Tasks move to a tab bar along the bottom, like
+ * most phone apps, so the top bar has room for the name, the bell and the
+ * profile without anything squeezed or cut off.
+ */
+@media (max-width: 600px) {
+  .ss-shell {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  .ss-topbar {
+    height: 56px;
+    padding: 0 14px;
+  }
+  .ss-topbar .ss-brand {
+    max-width: none;
+    overflow: visible;
+    font-size: 20px;
+  }
+  .ss-actions {
+    gap: 8px;
+  }
+  .ss-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(58px + env(safe-area-inset-bottom));
+    padding: 0 8px env(safe-area-inset-bottom);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ss-line);
+    background: var(--ss-surface);
+    box-shadow: 0 -6px 20px rgba(20, 20, 18, 0.05);
+  }
+  .ss-nav button {
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .ss-nav button svg,
+  .ss-nav button > svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .ss-nav button[aria-current="page"] {
+    color: var(--ss-accent);
+  }
+  /* The tab you're on: a soft pill behind its icon, instead of the line under it. */
+  .ss-nav button[aria-current="page"]::after {
+    left: 50%;
+    right: auto;
+    top: 7px;
+    bottom: auto;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    translate: -50% 0;
+    background: var(--ss-accent-soft, color-mix(in oklab, var(--ss-accent) 13%, transparent));
+    z-index: -1;
+  }
+  .ss-nav button {
+    isolation: isolate;
+  }
+  .ss-month-grid {
+    grid-auto-rows: minmax(66px, 1fr);
+  }
+  .ss-month-cell {
+    padding: 4px;
+  }
+  /* Phones: each item is a thin bar in its colour, like a phone calendar's month; tap the day to see them. */
+  .ss-month-events {
+    gap: 3px;
+    margin-top: 3px;
+  }
+  .ss-month-event,
+  .ss-month-event[data-all-day] {
+    height: 5px;
+    padding: 0;
+    border-radius: 3px;
+    background: var(--ev);
+    font-size: 0;
+  }
+  .ss-month-event[data-past],
+  .ss-month-event[data-all-day][data-past] {
+    background: color-mix(in oklab, var(--ev) 40%, var(--ss-surface));
+  }
+  .ss-month-event i,
+  .ss-month-event span {
+    display: none;
+  }
+  .ss-more-events {
+    padding: 0;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 360px) {
+  .ss-topbar {
+    padding: 0 10px;
+  }
+  .ss-topbar .ss-brand {
+    font-size: 18px;
+  }
+  .ss-actions {
+    gap: 6px;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Home page (/ and /about), in the app's design.
  * ------------------------------------------------------------------------- */

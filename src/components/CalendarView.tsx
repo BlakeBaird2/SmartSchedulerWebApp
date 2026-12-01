@@ -923,9 +923,11 @@ function PlannedBlock({
 function MonthGrid({ data }: { data: CalData }) {
   const { calCursor, setCalCursor, setCalMode, select, now } = useApp();
   const nowMs = now.getTime();
-  // How many items a day square has room for: two on a phone, three on a computer. A
-  // busier day shows two and a "+N more" line instead, so nothing is cut in half.
-  const fits = useNarrow() ? 2 : 3;
+  // How many items a day square has room for: three. A busier day shows two and a
+  // "+N more" line instead, so nothing is cut in half. On a phone each item is a thin
+  // coloured bar (no words to squeeze in), and "+N" is short.
+  const narrow = useNarrow();
+  const fits = 3;
   const showing = (count: number) => (count <= fits ? count : 2);
   // The prototype's month starts on Sunday.
   const days = useMemo(
@@ -998,7 +1000,12 @@ function MonthGrid({ data }: { data: CalData }) {
                     </button>
                   ),
                 )}
-                {entries.length > fits ? <span className="ss-more-events">+{entries.length - showing(entries.length)} more</span> : null}
+                {entries.length > fits ? (
+                  <span className="ss-more-events">
+                    +{entries.length - showing(entries.length)}
+                    {narrow ? "" : " more"}
+                  </span>
+                ) : null}
               </div>
             </div>
           );
