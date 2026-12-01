@@ -723,6 +723,41 @@
   opacity: 0.55;
   cursor: default;
 }
+/* Light or dark, in the profile menu: its label, then a small two-way switch. */
+.ss-menu-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 11px;
+  color: var(--ss-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ss-menu-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--ss-chip);
+}
+.ss-menu .ss-menu-seg button {
+  width: auto;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--ss-muted);
+  font-size: 13px;
+}
+.ss-menu .ss-menu-seg button:hover {
+  background: transparent;
+  color: var(--ss-ink);
+}
+.ss-menu .ss-menu-seg button[aria-checked="true"] {
+  background: var(--ss-surface);
+  color: var(--ss-ink);
+  box-shadow: 0 1px 2px rgba(20, 20, 18, 0.12);
+}
 /* Signed out: the menu opens with a clear Sign in. */
 .ss-menu-signin {
   padding: 6px 6px 10px;
@@ -803,7 +838,8 @@
   position: relative;
   z-index: 1;
   min-height: 0;
-  padding: 28px 24px;
+  /* The same 14px from the top as the calendar's header, so the planner's toggle lines up with it. */
+  padding: 14px 24px 28px;
   border-right: 1px solid var(--ss-sidebar-line);
   background: var(--ss-sidebar);
   /* A soft edge on the calendar side, so the open sidebar reads as a panel on top. */
@@ -823,10 +859,21 @@
 .ss-aside-head {
   display: flex;
   gap: 10px;
+}
+/* The planner's title, and Close on the right. */
+.ss-aside-title {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
 }
 .ss-aside-head > div {
+  flex: 1;
   min-width: 0;
+}
+.ss-aside-title + p {
+  margin-top: 6px;
 }
 .ss-eyebrow {
   display: flex;
@@ -841,7 +888,7 @@
   flex: none;
 }
 .ss-aside-head h1 {
-  margin: 8px 0 6px;
+  margin: 0;
   font: 700 24px/1.2 "Manrope Variable", "Manrope", sans-serif;
   letter-spacing: -0.03em;
 }
@@ -868,17 +915,21 @@
   border-color: var(--ss-line-2);
 }
 /*
- * Opening the planner (when it's closed): the app's main tool, so it's the brand
- * blue with the planner's sparkle and its name, not a grey menu icon a new user
- * would pass over. Phones keep the icon alone (see the 820px rules).
+ * Opening the planner (OpenPlannerButton, at the calendar's top left while the
+ * planner is closed): the brand blue with the planner's sparkle and name, not a
+ * grey icon a new user would pass over. 36px tall like the calendar header's
+ * buttons and the planner's Close, so the top row never shifts. Phones keep the
+ * icon alone.
  */
-.ss-open-panel {
-  width: auto;
+.ss-planner-toggle {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  height: 36px;
   padding: 0 15px 0 12px;
-  border-color: var(--ss-brand);
+  border: 1px solid var(--ss-brand);
+  border-radius: 10px;
   background: var(--ss-brand);
   color: var(--ss-on-brand);
   font-size: 14.5px;
@@ -887,10 +938,28 @@
     0 1px 2px color-mix(in oklab, var(--ss-brand) 35%, transparent),
     0 6px 14px -6px color-mix(in oklab, var(--ss-brand) 70%, transparent);
 }
-.ss-open-panel:hover {
+.ss-planner-toggle:hover {
   border-color: var(--ss-brand-hover);
   background: var(--ss-brand-hover);
-  color: var(--ss-on-brand);
+}
+/* Closing the planner: light red, "× Close", in its top-right corner. */
+.ss-planner-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px 0 10px;
+  border: 1px solid color-mix(in oklab, var(--ss-danger) 30%, var(--ss-line));
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ss-danger) 10%, var(--ss-surface));
+  color: var(--ss-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ss-planner-close:hover {
+  border-color: color-mix(in oklab, var(--ss-danger) 50%, var(--ss-line));
+  background: color-mix(in oklab, var(--ss-danger) 17%, var(--ss-surface));
 }
 .ss-planner-add {
   width: 100%;
@@ -1915,16 +1984,6 @@ button.ss-day-head:hover {
   opacity: 0.9;
 }
 /* Above the events, which stack from 1 up as they overlap (see layoutStack). */
-.ss-deadline-shade {
-  position: absolute;
-  z-index: 104;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  background: var(--ss-shade);
-  backdrop-filter: saturate(0.35);
-}
 .ss-deadline-line {
   position: absolute;
   z-index: 105;
@@ -2310,13 +2369,6 @@ button.ss-day-head:hover {
   color: var(--ss-today-fg);
   border-radius: 50%;
   background: var(--ss-today);
-}
-.ss-month-cell.ss-past-deadline {
-  background: #e8e8e4;
-  filter: saturate(0.35);
-}
-:root[data-theme="dark"] .ss-month-cell.ss-past-deadline {
-  background: #0d0d0d;
 }
 .ss-month-events {
   margin-top: 4px;
@@ -4511,11 +4563,51 @@ section.ss-due-page {
   align-items: start;
 }
 /* Everything but the answer and the list runs the full width. */
-.ss-suggest-page > :not(.ss-suggest-hero, .ss-suggest-empty, .ss-suggest-list) {
+.ss-suggest-page > :not(.ss-suggest-now, .ss-suggest-empty, .ss-suggest-list) {
   grid-column: 1 / -1;
 }
+/* The heading, with when the next free time is on the right. */
+.ss-suggest-head {
+  align-items: center;
+}
+.ss-suggest-next {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  background: var(--ss-surface);
+  color: var(--ss-text-3);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ss-suggest-next svg {
+  color: var(--ss-brand);
+}
+.ss-suggest-next b {
+  color: var(--ss-ink);
+  font-weight: 700;
+}
+/* "Work on now" and "Also worth scheduling": one label style, so both columns start level. */
+.ss-suggest-now,
+.ss-suggest-list,
+.ss-suggest-empty {
+  margin-top: 22px;
+}
+.ss-suggest-label {
+  margin: 0 0 8px 2px;
+  color: var(--ss-faint);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .ss-suggest-page .ss-tasks-header h1 {
-  margin: 6px 0 4px;
+  margin: 0 0 4px;
   font-size: 26px;
   letter-spacing: -0.03em;
 }
@@ -4589,7 +4681,6 @@ section.ss-due-page {
 .ss-suggest-hero {
   --task: var(--ss-personal);
   position: relative;
-  margin-top: 20px;
   padding: 18px 20px 20px 24px;
   overflow: hidden;
   border: 1px solid var(--ss-line);
@@ -4670,7 +4761,6 @@ section.ss-due-page {
   background: var(--ss-chip);
 }
 .ss-suggest-empty {
-  margin-top: 20px;
   padding: 28px 20px;
   border: 1px dashed var(--ss-line);
   border-radius: 14px;
@@ -4691,18 +4781,7 @@ section.ss-due-page {
   font-size: 14px;
   line-height: 1.45;
 }
-/* Also worth scheduling: one list, rows divided by a line, labelled like the planner's "Drag to schedule". */
-.ss-suggest-list {
-  margin-top: 20px;
-}
-.ss-suggest-list-head h2 {
-  margin: 0 0 8px 2px;
-  color: var(--ss-faint);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
+/* Also worth scheduling: one list, rows divided by a line. */
 .ss-suggest-list ul {
   margin: 0;
   padding: 0;
@@ -4786,13 +4865,9 @@ section.ss-due-page {
   background: var(--ss-track);
 }
 .ss-suggest-foot {
-  margin-top: 16px;
-  color: var(--ss-text-4);
+  margin-top: 14px;
   font-size: 13px;
-}
-.ss-suggest-foot b {
-  color: var(--ss-text-2);
-  font-weight: 700;
+  text-align: right;
 }
 .ss-text-link {
   padding: 0;
@@ -4826,14 +4901,22 @@ section.ss-due-page {
   .ss-suggest-page .ss-tasks-header p {
     font-size: 13.5px;
   }
+  .ss-suggest-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ss-suggest-next {
+    align-self: flex-start;
+  }
   .ss-suggest-hero {
-    margin-top: 16px;
     padding: 14px 14px 16px 19px;
   }
   .ss-suggest-hero-task {
     font-size: 19px;
   }
-  .ss-suggest-list {
+  .ss-suggest-now,
+  .ss-suggest-list,
+  .ss-suggest-empty {
     margin-top: 18px;
   }
   .ss-suggest-win {
@@ -4897,7 +4980,8 @@ section.ss-due-page {
   }
   .ss-suggestions {
     min-width: 0;
-    padding: 12px 14px 8px;
+    /* Where the calendar's header puts its buttons (8px in, 116px down), so the planner's toggle stays put. */
+    padding: 15px 8px 8px;
     border-right: 0;
     border-bottom: 1px solid var(--ss-sidebar-line);
     box-shadow: 0 6px 18px -12px rgba(20, 30, 50, 0.28);
@@ -4919,6 +5003,10 @@ section.ss-due-page {
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head {
     grid-column: 1;
     align-items: center;
+  }
+  .ss-planner-close {
+    padding: 0 11px 0 9px;
+    font-size: 13.5px;
   }
   .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head h1 {
     margin: 0;
@@ -5011,15 +5099,10 @@ section.ss-due-page {
     text-overflow: ellipsis;
   }
   .ss-aside-head h1 {
-    margin-top: 6px;
     font-size: 19px;
   }
   .ss-aside-head p {
     font-size: 12.5px;
-  }
-  .ss-aside-head .ss-icon-button {
-    width: 34px;
-    height: 34px;
   }
   .ss-planner-add {
     margin-top: 12px;
@@ -5122,13 +5205,13 @@ section.ss-due-page {
     padding-left: 6px;
     font-size: 21px;
   }
-  .ss-open-panel {
+  .ss-planner-toggle {
     width: 40px;
     height: 40px;
     justify-content: center;
     padding: 0;
   }
-  .ss-open-panel-label {
+  .ss-planner-toggle-label {
     display: none;
   }
   .ss-controls {
@@ -5394,7 +5477,7 @@ section.ss-due-page {
 
 /* The narrowest phones (320px): the header's buttons a little smaller, so the month still fits. */
 @media (max-width: 360px) {
-  .ss-open-panel,
+  .ss-planner-toggle,
   .ss-arrows button,
   .ss-controls .ss-today-mini {
     width: 34px;

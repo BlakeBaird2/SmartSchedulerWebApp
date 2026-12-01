@@ -8,9 +8,8 @@
  * The themes are popular palettes from coolors.co, vivid and clearly apart.
  * Every one keeps text on its colours readable (at least 4.5:1, the WCAG AA
  * level for normal text, with white or near-black text, whichever reads better)
- * and its four colours easy to tell apart. Calm, the default, is Classic's
- * colours made soft; Classic is Google Calendar's own colours with white text,
- * as before.
+ * and its four colours easy to tell apart. Rosewater, the default, is soft
+ * pastels; Classic is Google Calendar's own colours with white text, as before.
  */
 
 export type ThemeRole = "school" | "work" | "personal" | "tasks";
@@ -30,20 +29,20 @@ export interface ThemePreset {
 }
 
 /**
- * Classic's id. It was the default before Calm, saved as "classic"; that id now
- * means "the default", so a setup saved with it opens in Calm (see sanitizeColorPrefs).
+ * Classic's id. It was the default before, saved as "classic"; that id now means
+ * "the default" (see OLD_DEFAULTS), so Classic picked today is saved as "google".
  */
 export const CLASSIC_THEME = "google";
 
 export const THEMES: ThemePreset[] = [
-  // The default: Classic's colour for each role (orange school, blue work, green personal, violet tasks),
-  // softened halfway toward Rosewater's pastels in OKLCH. The events take dark text; the deeper indigo
-  // keeps work you scheduled the one that stands out.
-  { id: "calm", name: "Calm", blurb: "Soft tangerine, sky, sage, indigo", colors: { school: "#ef8b5f", work: "#60b3ec", personal: "#6cc594", tasks: "#606ea3" } },
-  { id: CLASSIC_THEME, name: "Classic", blurb: "Google Calendar's colours", colors: { school: "#f4511e", work: "#039be5", personal: "#33b679", tasks: "#7986cb" }, ink: "#ffffff" },
-  // The rest are popular palettes from coolors.co, used as they are (the address is each palette's colours).
-  // coolors.co/palette/00916e-607196-edcb96-abdafc-d88c9a (four of its five)
+  // The default: soft, relaxing pastels, four from coolors.co/palette/00916e-607196-edcb96-abdafc-d88c9a.
+  // The events take dark text; the slate tasks colour keeps work you scheduled the one that stands out.
   { id: "rosewater", name: "Rosewater", blurb: "Old rose, apricot, icy blue, slate", colors: { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" } },
+  { id: CLASSIC_THEME, name: "Classic", blurb: "Google Calendar's colours", colors: { school: "#f4511e", work: "#039be5", personal: "#33b679", tasks: "#7986cb" }, ink: "#ffffff" },
+  // Classic's colour for each role (orange school, blue work, green personal, violet tasks), softened
+  // halfway toward Rosewater in OKLCH. (Briefly the default, as "calm"; see OLD_DEFAULTS.)
+  { id: "softclassic", name: "Soft Classic", blurb: "Soft tangerine, sky, sage, indigo", colors: { school: "#ef8b5f", work: "#60b3ec", personal: "#6cc594", tasks: "#606ea3" } },
+  // The rest are popular palettes from coolors.co, used as they are (the address is each palette's colours).
   // coolors.co/palette/ff595e-ffca3a-8ac926-1982c4-6a4c93
   { id: "spark", name: "Bright Spark", blurb: "Cherry, cobalt, lime, sunshine", colors: { school: "#ff595e", work: "#1982c4", personal: "#8ac926", tasks: "#ffca3a" } },
   // coolors.co/palette/ffbe0b-fb5607-ff006e-8338ec-3a86ff
@@ -64,9 +63,12 @@ export const THEMES: ThemePreset[] = [
   { id: "coastal", name: "Coastal", blurb: "Terracotta, deep sea, teal, saffron", colors: { school: "#e76f51", work: "#264653", personal: "#2a9d8f", tasks: "#e9c46a" } },
 ];
 
-export const DEFAULT_THEME = "calm";
-/** What the default was saved as before Calm (see CLASSIC_THEME). */
-const OLD_DEFAULT = "classic";
+export const DEFAULT_THEME = "rosewater";
+/**
+ * What earlier defaults were saved as. Every setup stores its theme, so these
+ * mean "the default": a setup saved with one opens in today's default.
+ */
+const OLD_DEFAULTS = new Set(["classic", "calm"]);
 export const CUSTOM_THEME = "custom";
 
 /** The student's colour choices, kept with the rest of their setup. */
@@ -248,8 +250,8 @@ export function sanitizeColorPrefs(raw: unknown): ColorPrefs {
       out.custom = Object.fromEntries(THEME_ROLES.map((role) => [role, (c[role] as string).toLowerCase()])) as ThemeColors;
     }
   }
-  // A setup saved with the old default ("classic") gets today's default.
-  if (typeof r.theme === "string" && r.theme !== OLD_DEFAULT && (presetById(r.theme) || (r.theme === CUSTOM_THEME && out.custom))) out.theme = r.theme;
+  // A setup saved with an earlier default gets today's default.
+  if (typeof r.theme === "string" && !OLD_DEFAULTS.has(r.theme) && (presetById(r.theme) || (r.theme === CUSTOM_THEME && out.custom))) out.theme = r.theme;
   if (PLANNED_STYLES.some((s) => s.id === r.planned)) out.planned = r.planned as PlannedStyle;
   if (r.calendars && typeof r.calendars === "object" && !Array.isArray(r.calendars)) {
     for (const [id, hex] of Object.entries(r.calendars as Record<string, unknown>).slice(0, 200)) {

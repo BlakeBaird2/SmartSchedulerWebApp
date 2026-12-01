@@ -181,16 +181,16 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
     >
       <div className="ss-aside-head">
         <div>
-          <span className="ss-eyebrow">
-            <SsIcon name="spark" size={14} /> PERSONALPLANNER
-          </span>
-          <h1 id="planner-title">Plan your open time</h1>
+          {/* The title and Close share one row, at the calendar header's height, so the top line never shifts. */}
+          <div className="ss-aside-title">
+            <h1 id="planner-title">Plan your open time</h1>
+            <button type="button" className="ss-planner-close" onClick={onClose} aria-label="Close the planner" title="Close the planner">
+              <SsIcon name="x" size={15} /> Close
+            </button>
+          </div>
           {/* Phones drop the standing hint for room; "Drag to schedule" over the list says it. */}
           {drag?.kind === "move" && drag.blockId ? <p>Drop it here to take it off the calendar.</p> : <p className="ss-aside-hint">Drag an item into the calendar to schedule it.</p>}
         </div>
-        <button className="ss-icon-button" onClick={onClose} aria-label="Collapse suggestions">
-          <SsIcon name="x" />
-        </button>
       </div>
 
       <NextUpCard tasks={todos} />
@@ -334,6 +334,27 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         View all tasks <SsIcon name="chevronRight" />
       </button>
     </aside>
+  );
+}
+
+/**
+ * Opens the planner when it's closed, from the calendar's top left: solid blue
+ * with the planner's sparkle and name, so a new user can't miss it. (Open, the
+ * planner closes from the light red Close in its own top-right corner, on the
+ * same row and at the same height.)
+ */
+export function OpenPlannerButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ss-planner-toggle"
+      aria-label="Open the planner"
+      title="Open the planner: your tasks, ready to drag onto the calendar"
+      onClick={onClick}
+    >
+      <SsIcon name="spark" />
+      <span className="ss-planner-toggle-label">Planner</span>
+    </button>
   );
 }
 

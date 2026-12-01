@@ -73,14 +73,16 @@ export function SuggestionsPage() {
 
   return (
     <div className="ss-suggest-page">
-      <header className="ss-tasks-header">
+      <header className="ss-tasks-header ss-suggest-head">
         <div>
-          <span className="ss-eyebrow">
-            <SsIcon name="spark" size={14} /> SUGGEST
-          </span>
           <h1>What to put on your schedule.</h1>
           <p>Ranked by what&apos;s due soonest and what fits your free gaps. You choose what to add.</p>
         </div>
+        {next?.slot ? (
+          <p className="ss-suggest-next">
+            <SsIcon name="clock" size={14} /> Next free time <b>{format(next.slot.start, "EEE h:mm a")}</b>
+          </p>
+        ) : null}
       </header>
 
       {aha === "ready" && demo ? (
@@ -110,40 +112,43 @@ export function SuggestionsPage() {
       ) : null}
 
       {next ? (
-        <section
-          className="ss-suggest-hero"
-          style={{ "--task": (next.task.courseId ? model.courseById.get(next.task.courseId)?.color : null) ?? "var(--ss-personal)" } as React.CSSProperties}
-          aria-labelledby="suggest-now-title"
-          data-aha={aha === "ready" ? "ready" : undefined}
-        >
-          <span className="ss-suggest-hero-eyebrow" id="suggest-now-title">
-            <SsIcon name="spark" size={12} /> WORK ON NOW
-            {next.task.courseId ? ` · ${model.courseById.get(next.task.courseId)?.code ?? ""}` : " · Personal"}
-          </span>
-          <button type="button" className="ss-suggest-hero-task" onClick={() => select({ kind: "task", id: next.task.id })}>
-            {next.task.title}
-          </button>
-          <p className="ss-suggest-hero-why">{nextUpReason(next, now)}</p>
-          <div className="ss-suggest-hero-actions">
-            {next.slot ? (
-              <button
-                type="button"
-                className="ss-primary"
-                onClick={() => place(next, true)}
-                data-smart-event="next_up_placed"
-                aria-label={`Put ${next.task.title} on the calendar at ${slotWhen(next.slot.start, now)}`}
-              >
-                <SsIcon name="calendar" size={16} />{" "}
-                {isSameDay(next.slot.start, now) ? `Put it on at ${slotWhen(next.slot.start, now)}` : `Put it on · ${slotWhen(next.slot.start, now)}`}
-              </button>
-            ) : (
-              <button type="button" className="ss-primary" onClick={() => select({ kind: "task", id: next.task.id })}>
-                Pick a time
-              </button>
-            )}
-            <button type="button" className="ss-suggest-secondary" onClick={() => seeOnCalendar(next)}>
-              Open Calendar
+        <section className="ss-suggest-now" aria-labelledby="suggest-now-title">
+          <h2 className="ss-suggest-label" id="suggest-now-title">
+            Work on now
+          </h2>
+          <div
+            className="ss-suggest-hero"
+            style={{ "--task": (next.task.courseId ? model.courseById.get(next.task.courseId)?.color : null) ?? "var(--ss-personal)" } as React.CSSProperties}
+            data-aha={aha === "ready" ? "ready" : undefined}
+          >
+            <span className="ss-suggest-hero-eyebrow">
+              <SsIcon name="spark" size={12} /> {next.task.courseId ? (model.courseById.get(next.task.courseId)?.code ?? "") : "Personal"}
+            </span>
+            <button type="button" className="ss-suggest-hero-task" onClick={() => select({ kind: "task", id: next.task.id })}>
+              {next.task.title}
             </button>
+            <p className="ss-suggest-hero-why">{nextUpReason(next, now)}</p>
+            <div className="ss-suggest-hero-actions">
+              {next.slot ? (
+                <button
+                  type="button"
+                  className="ss-primary"
+                  onClick={() => place(next, true)}
+                  data-smart-event="next_up_placed"
+                  aria-label={`Put ${next.task.title} on the calendar at ${slotWhen(next.slot.start, now)}`}
+                >
+                  <SsIcon name="calendar" size={16} />{" "}
+                  {isSameDay(next.slot.start, now) ? `Put it on at ${slotWhen(next.slot.start, now)}` : `Put it on · ${slotWhen(next.slot.start, now)}`}
+                </button>
+              ) : (
+                <button type="button" className="ss-primary" onClick={() => select({ kind: "task", id: next.task.id })}>
+                  Pick a time
+                </button>
+              )}
+              <button type="button" className="ss-suggest-secondary" onClick={() => seeOnCalendar(next)}>
+                Open Calendar
+              </button>
+            </div>
           </div>
         </section>
       ) : (
@@ -159,9 +164,9 @@ export function SuggestionsPage() {
 
       {more.length > 0 ? (
         <section className="ss-suggest-list" aria-labelledby="suggest-more-title">
-          <div className="ss-suggest-list-head">
-            <h2 id="suggest-more-title">Also worth scheduling</h2>
-          </div>
+          <h2 className="ss-suggest-label" id="suggest-more-title">
+            Also worth scheduling
+          </h2>
           <ul>
             {more.map((item) => {
               const course = item.task.courseId ? model.courseById.get(item.task.courseId) : undefined;
@@ -200,15 +205,11 @@ export function SuggestionsPage() {
         </section>
       ) : null}
 
-      {next?.slot ? (
-        <p className="ss-suggest-foot">
-          Next free block: <b>{format(next.slot.start, "EEE · h:mm a")}</b>
-          {" · "}
-          <button type="button" className="ss-text-link" onClick={() => setView("tasks")}>
-            See all tasks
-          </button>
-        </p>
-      ) : null}
+      <p className="ss-suggest-foot">
+        <button type="button" className="ss-text-link" onClick={() => setView("tasks")}>
+          See all tasks
+        </button>
+      </p>
     </div>
   );
 }
