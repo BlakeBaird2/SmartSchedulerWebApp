@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { colorDistance, contrast, CUSTOM_THEME, DARK_INK, inkFor, LIGHT_INK, readable, sanitizeColorPrefs, THEME_ROLES, THEMES, themeColors, themeVars } from "../themes";
+import { CLASSIC_THEME, colorDistance, contrast, CUSTOM_THEME, DARK_INK, deepShare, DEFAULT_THEME, inkFor, LIGHT_INK, mixColors, readable, sanitizeColorPrefs, THEME_ROLES, THEMES, themeColors, themeVars } from "../themes";
 
-test("there are 7 to 10 themes, each with a unique id", () => {
-  assert.ok(THEMES.length >= 7 && THEMES.length <= 10, String(THEMES.length));
+test("there are 7 to 11 themes, each with a unique id", () => {
+  assert.ok(THEMES.length >= 7 && THEMES.length <= 11, String(THEMES.length));
   assert.equal(new Set(THEMES.map((t) => t.id)).size, THEMES.length);
 });
 
-for (const t of THEMES.filter((t) => t.id !== "classic")) {
+for (const t of THEMES.filter((t) => t.id !== CLASSIC_THEME)) {
   test(`${t.name}: text on every colour is easy to read`, () => {
     for (const role of THEME_ROLES) assert.ok(readable(t.colors[role]), `${role} ${t.colors[role]}: ${contrast(t.colors[role], inkFor(t.colors[role])).toFixed(2)}`);
   });
@@ -18,7 +18,29 @@ for (const t of THEMES.filter((t) => t.id !== "classic")) {
         assert.ok(colorDistance(a, b) >= 0.11, `${THEME_ROLES[i]} vs ${THEME_ROLES[j]}: ${colorDistance(a, b).toFixed(3)}`);
       }
   });
+  test(`${t.name}: text in a deep shade of each colour is easy to read on its light tint`, () => {
+    for (const role of THEME_ROLES) {
+      const c = t.colors[role];
+      const ratio = contrast(mixColors(c, "#20201f", deepShare(c)), mixColors(c, "#ffffff", 0.3));
+      assert.ok(ratio >= 4.5, `${role} ${c}: ${ratio.toFixed(2)}`);
+    }
+  });
 }
+
+test("Calm is the default: soft colours, with the slate tasks colour the one that stands out", () => {
+  assert.equal(DEFAULT_THEME, "calm");
+  assert.equal(THEMES[0].id, "calm");
+  assert.deepEqual(THEMES[0].colors, { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" });
+  assert.equal(inkFor("#abdafc"), DARK_INK, "pale colours take dark text");
+  assert.equal(inkFor("#607196"), LIGHT_INK);
+});
+
+test("a deep shade keeps most of a mid colour, and mixes more ink into a pale one", () => {
+  assert.equal(deepShare("#264653"), 0.72, "a dark colour keeps the usual 72%");
+  assert.ok(deepShare("#abdafc") < 0.5, String(deepShare("#abdafc")));
+  assert.equal(mixColors("#ff0000", "#0000ff", 1), "#ff0000");
+  assert.equal(mixColors("#ff0000", "#0000ff", 0), "#0000ff");
+});
 
 test("text goes dark on light colours and white on dark ones", () => {
   assert.equal(inkFor("#fde68a"), DARK_INK);
@@ -27,11 +49,15 @@ test("text goes dark on light colours and white on dark ones", () => {
 });
 
 test("Classic leaves the stylesheet's colours alone; other themes set them", () => {
-  assert.deepEqual(themeVars({ theme: "classic", custom: null, calendars: {}, planned: "soft" }), {});
+  assert.deepEqual(themeVars({ theme: CLASSIC_THEME, custom: null, calendars: {}, planned: "soft" }), {});
   const vars = themeVars({ theme: "sherbet", custom: null, calendars: {}, planned: "soft" });
   assert.equal(vars["--ss-school"], "#ff70a6");
   assert.equal(vars["--ss-school-ink"], DARK_INK);
   assert.equal(vars["--ss-planned"], "#ff9770");
+  assert.match(vars["--ss-planned-deep"], /^color-mix\(in oklab, #ff9770 \d+%, var\(--ss-ink\)\)$/);
+  const calm = themeVars({ theme: DEFAULT_THEME, custom: null, calendars: {}, planned: "soft" });
+  assert.equal(calm["--ss-personal"], "#abdafc");
+  assert.equal(calm["--ss-personal-ink"], DARK_INK);
 });
 
 test("a theme of your own is used when picked, and kept when another is", () => {
@@ -40,12 +66,18 @@ test("a theme of your own is used when picked, and kept when another is", () => 
   assert.equal(themeColors({ theme: "tropical", custom, calendars: {}, planned: "soft" }).work, THEMES.find((t) => t.id === "tropical")!.colors.work);
 });
 
+test("a setup saved with the old default opens in Calm; Classic picked now stays Classic", () => {
+  assert.equal(sanitizeColorPrefs({ theme: "classic" }).theme, "calm");
+  assert.equal(sanitizeColorPrefs({ theme: CLASSIC_THEME }).theme, CLASSIC_THEME);
+  assert.equal(sanitizeColorPrefs({ theme: "coastal" }).theme, "coastal");
+});
+
 test("odd stored choices fall back safely", () => {
-  assert.deepEqual(sanitizeColorPrefs(null), { theme: "classic", custom: null, calendars: {}, planned: "soft" });
+  assert.deepEqual(sanitizeColorPrefs(null), { theme: "calm", custom: null, calendars: {}, planned: "soft" });
   assert.equal(sanitizeColorPrefs({ planned: "outline" }).planned, "outline");
   assert.equal(sanitizeColorPrefs({ planned: "sparkly" }).planned, "soft", "an unknown style falls back to the default");
-  assert.equal(sanitizeColorPrefs({ theme: "nope" }).theme, "classic");
-  assert.equal(sanitizeColorPrefs({ theme: CUSTOM_THEME }).theme, "classic", "custom without colours");
+  assert.equal(sanitizeColorPrefs({ theme: "nope" }).theme, "calm");
+  assert.equal(sanitizeColorPrefs({ theme: CUSTOM_THEME }).theme, "calm", "custom without colours");
   const ok = sanitizeColorPrefs({ theme: CUSTOM_THEME, custom: { school: "#AABBCC", work: "#000000", personal: "#ffffff", tasks: "#123456" }, calendars: { a: "#FF0000", b: "red" } });
   assert.equal(ok.theme, CUSTOM_THEME);
   assert.equal(ok.custom?.school, "#aabbcc");

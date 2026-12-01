@@ -1799,11 +1799,13 @@ button.ss-day-head:hover {
 }
 /*
  * What has already ended keeps its colour, lighter, as in Google Calendar: a
- * light tint of the event's colour with its title in a deep shade of it.
+ * light tint of the event's colour with its title in a deep shade of it. A theme
+ * sets that shade (--ev-deep, darker for pale colours so it stays readable);
+ * Classic uses the mix below.
  */
 .ss-event[data-past] {
   background: color-mix(in oklab, var(--ev) 30%, var(--ss-surface));
-  color: color-mix(in oklab, var(--ev) 72%, var(--ss-ink));
+  color: var(--ev-deep, color-mix(in oklab, var(--ev) 72%, var(--ss-ink)));
 }
 /* Planned work that has ended, in each look (see "Work you scheduled" below). */
 .ss-event.ss-planned[data-past] {
@@ -1928,6 +1930,7 @@ button.ss-day-head:hover {
  */
 .ss-event {
   --ev: var(--ss-work);
+  --ev-deep: var(--ss-work-deep);
   /* Text in white or near-black, whichever reads better on the colour (see themes.ts). */
   --ev-ink: var(--ss-work-ink, #fff);
   position: absolute;
@@ -2011,10 +2014,12 @@ button.ss-day-head:hover {
 }
 .ss-event.ss-school {
   --ev: var(--ss-school);
+  --ev-deep: var(--ss-school-deep);
   --ev-ink: var(--ss-school-ink, #fff);
 }
 .ss-event.ss-personal {
   --ev: var(--ss-personal);
+  --ev-deep: var(--ss-personal-deep);
   --ev-ink: var(--ss-personal-ink, #fff);
 }
 /* (A colour the student picked arrives as --ev on the event itself.) */
@@ -2022,7 +2027,7 @@ button.ss-day-head:hover {
 .ss-event.ss-free {
   border-color: var(--ev);
   background: var(--ss-surface);
-  color: color-mix(in oklab, var(--ev) 80%, var(--ss-ink));
+  color: var(--ev-deep, color-mix(in oklab, var(--ev) 80%, var(--ss-ink)));
 }
 /*
  * Work you scheduled: drawn so it never reads as a calendar's event, in the look
@@ -2032,12 +2037,13 @@ button.ss-day-head:hover {
  */
 .ss-event.ss-planned {
   --ev: var(--ss-planned);
+  --ev-deep: var(--ss-planned-deep);
   --ev-ink: var(--ss-planned-ink, #fff);
   border-color: color-mix(in oklab, var(--ev) 30%, var(--ss-surface));
   background:
     linear-gradient(var(--ev), var(--ev)) left / 4px 100% no-repeat,
     color-mix(in oklab, var(--ev) 20%, var(--ss-surface));
-  color: color-mix(in oklab, var(--ev) 62%, var(--ss-ink));
+  color: var(--ev-deep, color-mix(in oklab, var(--ev) 62%, var(--ss-ink)));
   padding-left: 10px;
   z-index: 2;
 }
@@ -2050,7 +2056,7 @@ button.ss-day-head:hover {
 .ss-event.ss-planned[data-look="outline"] {
   border: 1.5px dashed var(--ev);
   background: color-mix(in oklab, var(--ev) 7%, var(--ss-surface));
-  color: color-mix(in oklab, var(--ev) 62%, var(--ss-ink));
+  color: var(--ev-deep, color-mix(in oklab, var(--ev) 62%, var(--ss-ink)));
   padding-left: 8px;
 }
 .ss-event.ss-planned[data-look="striped"] {
@@ -2295,6 +2301,7 @@ button.ss-day-head:hover {
 }
 .ss-month-event {
   --ev: var(--ss-work);
+  --ev-deep: var(--ss-work-deep);
   --ev-ink: var(--ss-work-ink, #fff);
   min-width: 0;
   padding: 2px 6px;
@@ -2334,7 +2341,7 @@ button.ss-day-head:hover {
   background: color-mix(in oklab, var(--ev) 40%, var(--ss-surface));
 }
 .ss-month-event[data-all-day][data-past] {
-  color: color-mix(in oklab, var(--ev) 72%, var(--ss-ink));
+  color: var(--ev-deep, color-mix(in oklab, var(--ev) 72%, var(--ss-ink)));
   background: color-mix(in oklab, var(--ev) 30%, var(--ss-surface));
 }
 .ss-month-event span {
@@ -2355,14 +2362,17 @@ button.ss-day-head:hover {
 }
 .ss-month-event.ss-school {
   --ev: var(--ss-school);
+  --ev-deep: var(--ss-school-deep);
   --ev-ink: var(--ss-school-ink, #fff);
 }
 .ss-month-event.ss-personal {
   --ev: var(--ss-personal);
+  --ev-deep: var(--ss-personal-deep);
   --ev-ink: var(--ss-personal-ink, #fff);
 }
 .ss-month-event.ss-planned {
   --ev: var(--ss-planned);
+  --ev-deep: var(--ss-planned-deep);
   --ev-ink: var(--ss-planned-ink, #fff);
 }
 .ss-more-events {
