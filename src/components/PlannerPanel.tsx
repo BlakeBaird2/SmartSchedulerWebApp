@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { addDays, format, isSameDay } from "date-fns";
 import { nextUpReason, pickNextUp, slotWhen } from "@/lib/nextUp";
 import { LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
@@ -9,6 +9,24 @@ import { dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
 import { SsIcon } from "./SsIcon";
+
+/** Phones and small tablets, where the planner sits across the top or down the left (the same 820px as the calendar's layout). */
+const PLANNER_PHONE_QUERY = "(max-width: 820px)";
+function subscribePlannerPhone(cb: () => void) {
+  const q = window.matchMedia(PLANNER_PHONE_QUERY);
+  q.addEventListener("change", cb);
+  return () => q.removeEventListener("change", cb);
+}
+/** Whether the planner is across the top of a phone, where its cards scroll sideways and are pulled down onto the calendar. */
+function usePlannerAcrossTop(): boolean {
+  const { plannerPhone } = useApp();
+  const narrow = useSyncExternalStore(
+    subscribePlannerPhone,
+    () => window.matchMedia(PLANNER_PHONE_QUERY).matches,
+    () => false,
+  );
+  return narrow && plannerPhone === "top";
+}
 
 /** The work the planner's filters cover: everything, or one class's. */
 function usePlannerTasks(): Task[] {
@@ -460,6 +478,7 @@ function minutesLabel(m: number): string {
 function PlannerTask({ task }: { task: Task }) {
   const { model, now, ws, select, setEstimate, scheduleTask, scheduleOnDay, newWork } = useApp();
   const drag = usePlanDrag();
+  const acrossTop = usePlannerAcrossTop();
   const [editing, setEditing] = useState(false);
   const course = task.courseId ? model.courseById.get(task.courseId) : undefined;
   const due = dueLabel(task.dueAt ? new Date(task.dueAt) : null, now);
@@ -506,7 +525,9 @@ function PlannerTask({ task }: { task: Task }) {
             if (target.kind === "grid") scheduleTask(task, targetStart(target));
             else if (target.kind === "date") scheduleOnDay(task, new Date(target.dayStart));
           },
-          { sideways: true, holdMs: 250 },
+          // By touch: toward the calendar picks it up at once (sideways when the planner is
+          // beside it, down when it's across the top), or a short press and hold.
+          acrossTop ? { downward: true, holdMs: 250 } : { sideways: true, holdMs: 250 },
         );
       }}
     >

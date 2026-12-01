@@ -14,7 +14,7 @@ import { clock, clockRange, DEFAULT_FILTERS, duration, plural, type Filters } fr
 import { blockMinutes, dropBlock, makeBlock, moveBlock as moveBlockTo, putBlock, resizeBlock as resizeBlockTo } from "@/lib/blocks";
 import { DEFAULT_LISTS, parseLists, type TaskListConfig } from "@/lib/taskLists";
 import { DEFAULT_LOOK_AHEAD, LOOK_AHEADS, type LookAhead, type TodoScope, type TodoSort } from "@/lib/todos";
-import { AppContext, type AppContextValue, type CalMode, type NewTask, type Selection, type SettingsPanel, type TasksLayout, type View } from "./context";
+import { AppContext, type AppContextValue, type CalMode, type NewTask, type PlannerPhoneLayout, type Selection, type SettingsPanel, type TasksLayout, type View } from "./context";
 import { KEYS, parseJson, readStored, useStored, writeStored } from "./store";
 import { Notices, Topbar } from "./Topbar";
 import { Onboarding, startDemo } from "./Onboarding";
@@ -61,6 +61,8 @@ interface UiPrefs {
   plannerFilters: boolean;
   /** The planner's filters on a phone, kept apart: folded away there unless opened. */
   plannerFiltersPhone: boolean;
+  /** Where the open planner sits on a phone: across the top, over the calendar, or down the left beside it. */
+  plannerPhone: PlannerPhoneLayout;
   /** The to-do list: everything, or school work only. */
   todoScope: TodoScope;
   /** The to-do list's order: most urgent first, or shortest first. */
@@ -97,6 +99,7 @@ const DEFAULT_UI: UiPrefs = {
   calSidebar: true,
   plannerFilters: true,
   plannerFiltersPhone: false,
+  plannerPhone: "top",
   todoScope: "all",
   todoSort: "due",
   lookAhead: DEFAULT_LOOK_AHEAD,
@@ -127,6 +130,7 @@ function parseUi(raw: string | null): UiPrefs {
     calSidebar: p.calSidebar !== false,
     plannerFilters: p.plannerFilters !== false,
     plannerFiltersPhone: p.plannerFiltersPhone === true,
+    plannerPhone: p.plannerPhone === "left" ? "left" : "top",
     todoScope: p.todoScope === "school" || p.todoScope === "personal" ? p.todoScope : "all",
     // (A sort by points, from older versions, falls back to the due date.)
     todoSort: p.todoSort === "duration" ? p.todoSort : "due",
@@ -909,6 +913,8 @@ export function App() {
     setPlannerFilters: (open: boolean) => writeUi({ plannerFilters: open }),
     plannerFiltersPhone: ui.plannerFiltersPhone,
     setPlannerFiltersPhone: (open: boolean) => writeUi({ plannerFiltersPhone: open }),
+    plannerPhone: ui.plannerPhone,
+    setPlannerPhone: (layout: PlannerPhoneLayout) => writeUi({ plannerPhone: layout }),
     todoScope: ui.todoScope,
     setTodoScope: (scope: TodoScope) => writeUi({ todoScope: scope }),
     todoSort: ui.todoSort,
