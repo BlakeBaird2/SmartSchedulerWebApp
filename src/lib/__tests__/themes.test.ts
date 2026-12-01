@@ -27,13 +27,13 @@ for (const t of THEMES.filter((t) => t.id !== CLASSIC_THEME)) {
   });
 }
 
-test("Calm is the default: Classic's colours made soft, with the indigo tasks colour the one that stands out", () => {
-  assert.equal(DEFAULT_THEME, "calm");
-  assert.equal(THEMES[0].id, "calm");
-  assert.deepEqual(THEMES[0].colors, { school: "#ef8b5f", work: "#60b3ec", personal: "#6cc594", tasks: "#606ea3" });
-  for (const c of ["#ef8b5f", "#60b3ec", "#6cc594"]) assert.equal(inkFor(c), DARK_INK, `${c}: soft colours take dark text`);
-  assert.equal(inkFor("#606ea3"), LIGHT_INK);
-  assert.ok(THEMES.some((th) => th.id === "rosewater"), "the rose pastels stay as a theme");
+test("Rosewater is the default: soft pastels, with the slate tasks colour the one that stands out", () => {
+  assert.equal(DEFAULT_THEME, "rosewater");
+  assert.equal(THEMES[0].id, "rosewater");
+  assert.deepEqual(THEMES[0].colors, { school: "#d88c9a", work: "#edcb96", personal: "#abdafc", tasks: "#607196" });
+  for (const c of ["#d88c9a", "#edcb96", "#abdafc"]) assert.equal(inkFor(c), DARK_INK, `${c}: pastels take dark text`);
+  assert.equal(inkFor("#607196"), LIGHT_INK);
+  assert.ok(THEMES.some((th) => th.id === "softclassic"), "Classic made soft stays as a theme");
 });
 
 test("a deep shade keeps most of a mid colour, and mixes more ink into a pale one", () => {
@@ -56,9 +56,9 @@ test("Classic leaves the stylesheet's colours alone; other themes set them", () 
   assert.equal(vars["--ss-school-ink"], DARK_INK);
   assert.equal(vars["--ss-planned"], "#ff9770");
   assert.match(vars["--ss-planned-deep"], /^color-mix\(in oklab, #ff9770 \d+%, var\(--ss-ink\)\)$/);
-  const calm = themeVars({ theme: DEFAULT_THEME, custom: null, calendars: {}, planned: "soft" });
-  assert.equal(calm["--ss-personal"], "#6cc594");
-  assert.equal(calm["--ss-personal-ink"], DARK_INK);
+  const rose = themeVars({ theme: DEFAULT_THEME, custom: null, calendars: {}, planned: "soft" });
+  assert.equal(rose["--ss-personal"], "#abdafc");
+  assert.equal(rose["--ss-personal-ink"], DARK_INK);
 });
 
 test("a theme of your own is used when picked, and kept when another is", () => {
@@ -67,18 +67,20 @@ test("a theme of your own is used when picked, and kept when another is", () => 
   assert.equal(themeColors({ theme: "tropical", custom, calendars: {}, planned: "soft" }).work, THEMES.find((t) => t.id === "tropical")!.colors.work);
 });
 
-test("a setup saved with the old default opens in Calm; Classic picked now stays Classic", () => {
-  assert.equal(sanitizeColorPrefs({ theme: "classic" }).theme, "calm");
+test("a setup saved with an earlier default opens in Rosewater; Classic picked now stays Classic", () => {
+  assert.equal(sanitizeColorPrefs({ theme: "classic" }).theme, "rosewater");
+  assert.equal(sanitizeColorPrefs({ theme: "calm" }).theme, "rosewater");
+  assert.equal(sanitizeColorPrefs({ theme: "softclassic" }).theme, "softclassic");
   assert.equal(sanitizeColorPrefs({ theme: CLASSIC_THEME }).theme, CLASSIC_THEME);
   assert.equal(sanitizeColorPrefs({ theme: "coastal" }).theme, "coastal");
 });
 
 test("odd stored choices fall back safely", () => {
-  assert.deepEqual(sanitizeColorPrefs(null), { theme: "calm", custom: null, calendars: {}, planned: "soft" });
+  assert.deepEqual(sanitizeColorPrefs(null), { theme: "rosewater", custom: null, calendars: {}, planned: "soft" });
   assert.equal(sanitizeColorPrefs({ planned: "outline" }).planned, "outline");
   assert.equal(sanitizeColorPrefs({ planned: "sparkly" }).planned, "soft", "an unknown style falls back to the default");
-  assert.equal(sanitizeColorPrefs({ theme: "nope" }).theme, "calm");
-  assert.equal(sanitizeColorPrefs({ theme: CUSTOM_THEME }).theme, "calm", "custom without colours");
+  assert.equal(sanitizeColorPrefs({ theme: "nope" }).theme, "rosewater");
+  assert.equal(sanitizeColorPrefs({ theme: CUSTOM_THEME }).theme, "rosewater", "custom without colours");
   const ok = sanitizeColorPrefs({ theme: CUSTOM_THEME, custom: { school: "#AABBCC", work: "#000000", personal: "#ffffff", tasks: "#123456" }, calendars: { a: "#FF0000", b: "red" } });
   assert.equal(ok.theme, CUSTOM_THEME);
   assert.equal(ok.custom?.school, "#aabbcc");
