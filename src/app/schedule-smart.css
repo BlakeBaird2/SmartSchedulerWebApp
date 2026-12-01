@@ -160,16 +160,15 @@
 .ss-scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  /* Always keep room for the scrollbar, so a page that scrolls sits exactly
-     where one that doesn't does (switching settings sections never shifts). */
-  scrollbar-gutter: stable;
-}
-/* Browsers without scrollbar-gutter (older Safari) keep the track showing instead. */
-@supports not (scrollbar-gutter: stable) {
-  .ss-scroll {
-    overflow-y: scroll;
-  }
+  /*
+   * Always a scrollbar, even on a page too short to need one, so a page that
+   * scrolls sits exactly where one that doesn't (switching settings sections,
+   * or Suggest and Tasks, never nudges anything sideways). This works in every
+   * browser; reserving the room with scrollbar-gutter alone didn't hold in all
+   * of them. Where scrollbars float over the page (phones, most Macs) nothing
+   * shows until you scroll.
+   */
+  overflow-y: scroll;
 }
 
 .ss-topbar {
