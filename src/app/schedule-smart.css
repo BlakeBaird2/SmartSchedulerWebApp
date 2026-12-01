@@ -943,10 +943,9 @@
   background: var(--ss-brand-hover);
 }
 /*
- * Closing the planner: an × in a light red square in its top-right corner, the
- * exact height of the blue Planner button and on the same row. A solid fill and
- * a soft shadow, like the app's other buttons, so it plainly reads as one; it
- * fills a shade deeper on hover and when pressed.
+ * Closing the planner: a grey × in a white square with a fine border (the app's
+ * icon-button look), in its top-right corner, the exact height of the blue
+ * Planner button and on the same row. Darker on hover.
  */
 .ss-planner-close {
   flex: none;
@@ -955,20 +954,14 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--ss-danger) 16%, var(--ss-surface));
-  color: var(--ss-danger);
-  box-shadow:
-    0 1px 2px rgba(30, 30, 27, 0.1),
-    0 3px 8px -4px color-mix(in oklab, var(--ss-danger) 45%, transparent);
-  transition: background-color 0.15s ease;
+  border: 1px solid var(--ss-line);
+  border-radius: 9px;
+  background: var(--ss-surface);
+  color: var(--ss-muted);
 }
 .ss-planner-close:hover {
-  background: color-mix(in oklab, var(--ss-danger) 26%, var(--ss-surface));
-}
-.ss-planner-close:active {
-  background: color-mix(in oklab, var(--ss-danger) 34%, var(--ss-surface));
+  border-color: var(--ss-line-2);
+  color: var(--ss-ink);
 }
 /* New and Search side by side, half each, the same height. */
 .ss-planner-actions {
