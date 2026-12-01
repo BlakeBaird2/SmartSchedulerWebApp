@@ -5791,7 +5791,7 @@ section.ss-due-page {
 }
 .ss-funnel-icon {
   position: absolute;
-  width: 15%;
+  width: 13%;
   height: auto;
   translate: -50% -50%;
   filter: drop-shadow(0 10px 16px rgba(20, 20, 18, 0.14));
@@ -5885,18 +5885,42 @@ section.ss-due-page {
 
 /*
  * Laptop screens (a 13 or 14 inch MacBook shows about 1500 × 850 of page): the
- * whole home page drawn a little smaller, as if the browser were zoomed out, so
- * the tagline, the calendars and the laptop fit together and the text stays
- * crisp. Tall screens and phones keep full size.
+ * page under the bar drawn smaller, as if the browser were zoomed out, so the
+ * tagline, the calendars and the whole laptop fit on the first screen and the
+ * text stays crisp. The shorter the window, the smaller. The bar itself stays
+ * full size, a touch bigger than on phones, so it's easy to read. Tall screens
+ * and phones keep everything full size.
  */
-@media (min-width: 821px) and (max-height: 1050px) {
-  .ss-home {
-    zoom: 0.88;
+@media (min-width: 821px) {
+  .ss-home-bar {
+    height: 68px;
+  }
+  .ss-home-bar .ss-brand {
+    font-size: 22px;
+  }
+  .ss-home-signin,
+  .ss-home-bar .ss-home-quiet {
+    font-size: 15.5px;
   }
 }
-@media (min-width: 821px) and (max-height: 900px) {
-  .ss-home {
-    zoom: 0.8;
+@media (min-width: 821px) and (max-height: 1050px) {
+  .ss-home main {
+    zoom: 0.82;
+  }
+}
+@media (min-width: 821px) and (max-height: 960px) {
+  .ss-home main {
+    zoom: 0.76;
+  }
+}
+@media (min-width: 821px) and (max-height: 890px) {
+  .ss-home main {
+    zoom: 0.68;
+  }
+}
+@media (min-width: 821px) and (max-height: 800px) {
+  .ss-home main {
+    zoom: 0.6;
   }
 }
 
