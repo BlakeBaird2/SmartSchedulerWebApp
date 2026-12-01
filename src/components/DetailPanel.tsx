@@ -87,7 +87,6 @@ function PickTime({ task, start, onDone }: { task: Task; start?: Date; onDone: (
       <WhenFields
         start={at}
         minutes={minutes}
-        minDate={now}
         onChange={(s, m) => {
           setAt(s);
           setMinutes(m);
@@ -737,7 +736,6 @@ function SlotDetail({ startMs, minutes, onClose }: { startMs: number; minutes: n
   const [kind, setKind] = useState<AddKind>("event");
   const start = new Date(startMs);
   const end = new Date(startMs + minutes * 60_000);
-  const past = end.getTime() <= now.getTime();
   const shown = todos.slice(0, SLOT_SUGGESTIONS);
 
   return (
@@ -761,7 +759,7 @@ function SlotDetail({ startMs, minutes, onClose }: { startMs: number; minutes: n
           />
         </div>
 
-        {kind === "task" && shown.length > 0 && !past ? (
+        {kind === "task" && shown.length > 0 ? (
           <div>
             <Label>Or put a task from your list here</Label>
             <ul className="space-y-2">
