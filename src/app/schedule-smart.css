@@ -4563,11 +4563,51 @@ section.ss-due-page {
   align-items: start;
 }
 /* Everything but the answer and the list runs the full width. */
-.ss-suggest-page > :not(.ss-suggest-hero, .ss-suggest-empty, .ss-suggest-list) {
+.ss-suggest-page > :not(.ss-suggest-now, .ss-suggest-empty, .ss-suggest-list) {
   grid-column: 1 / -1;
 }
+/* The heading, with when the next free time is on the right. */
+.ss-suggest-head {
+  align-items: center;
+}
+.ss-suggest-next {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  background: var(--ss-surface);
+  color: var(--ss-text-3);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ss-suggest-next svg {
+  color: var(--ss-brand);
+}
+.ss-suggest-next b {
+  color: var(--ss-ink);
+  font-weight: 700;
+}
+/* "Work on now" and "Also worth scheduling": one label style, so both columns start level. */
+.ss-suggest-now,
+.ss-suggest-list,
+.ss-suggest-empty {
+  margin-top: 22px;
+}
+.ss-suggest-label {
+  margin: 0 0 8px 2px;
+  color: var(--ss-faint);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .ss-suggest-page .ss-tasks-header h1 {
-  margin: 6px 0 4px;
+  margin: 0 0 4px;
   font-size: 26px;
   letter-spacing: -0.03em;
 }
@@ -4641,7 +4681,6 @@ section.ss-due-page {
 .ss-suggest-hero {
   --task: var(--ss-personal);
   position: relative;
-  margin-top: 20px;
   padding: 18px 20px 20px 24px;
   overflow: hidden;
   border: 1px solid var(--ss-line);
@@ -4722,7 +4761,6 @@ section.ss-due-page {
   background: var(--ss-chip);
 }
 .ss-suggest-empty {
-  margin-top: 20px;
   padding: 28px 20px;
   border: 1px dashed var(--ss-line);
   border-radius: 14px;
@@ -4743,18 +4781,7 @@ section.ss-due-page {
   font-size: 14px;
   line-height: 1.45;
 }
-/* Also worth scheduling: one list, rows divided by a line, labelled like the planner's "Drag to schedule". */
-.ss-suggest-list {
-  margin-top: 20px;
-}
-.ss-suggest-list-head h2 {
-  margin: 0 0 8px 2px;
-  color: var(--ss-faint);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
+/* Also worth scheduling: one list, rows divided by a line. */
 .ss-suggest-list ul {
   margin: 0;
   padding: 0;
@@ -4838,13 +4865,9 @@ section.ss-due-page {
   background: var(--ss-track);
 }
 .ss-suggest-foot {
-  margin-top: 16px;
-  color: var(--ss-text-4);
+  margin-top: 14px;
   font-size: 13px;
-}
-.ss-suggest-foot b {
-  color: var(--ss-text-2);
-  font-weight: 700;
+  text-align: right;
 }
 .ss-text-link {
   padding: 0;
@@ -4878,14 +4901,22 @@ section.ss-due-page {
   .ss-suggest-page .ss-tasks-header p {
     font-size: 13.5px;
   }
+  .ss-suggest-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ss-suggest-next {
+    align-self: flex-start;
+  }
   .ss-suggest-hero {
-    margin-top: 16px;
     padding: 14px 14px 16px 19px;
   }
   .ss-suggest-hero-task {
     font-size: 19px;
   }
-  .ss-suggest-list {
+  .ss-suggest-now,
+  .ss-suggest-list,
+  .ss-suggest-empty {
     margin-top: 18px;
   }
   .ss-suggest-win {
