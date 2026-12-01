@@ -1,6 +1,6 @@
 /**
  * The home page, in the app's own design: a tagline, then the picture (the
- * calendars a student juggles, above Schedule Smart on a laptop), then
+ * calendars a student juggles, arrows into Schedule Smart on a laptop), then
  * what it does and a way in. It renders on the server
  * so it shows up at once. Anyone who already has calendars set up skips it (see
  * the root layout) and goes straight to the app at /app.
@@ -82,6 +82,11 @@ export function Landing({ variant = "home" }: { variant?: LandingVariant }) {
             Ready to <span>own your schedule?</span>
           </p>
           <div className="ss-home-actions">
+            {/* One more hand-drawn arrow, like the ones above, pointing to where to start. */}
+            <svg className="ss-home-pointer" viewBox="0 0 120 70" aria-hidden>
+              <path d="M6 8 C 20 50, 60 60, 104 46" />
+              <path d="M90 34 L 105 46 L 88 56" />
+            </svg>
             <Link href="/app" className="ss-primary">
               {variant === "about" ? "Open Schedule Smart" : "Get started"} <SsIcon name="chevronRight" size={17} />
             </Link>
