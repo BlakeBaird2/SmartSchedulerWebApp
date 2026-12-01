@@ -82,13 +82,18 @@ function RouteRow({
       <span className="grid place-items-center h-9 w-9 shrink-0 rounded-lg bg-accent-soft text-accent" aria-hidden>
         <Icon size={18} />
       </span>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold">{title}</div>
-        <p className="text-sm text-muted mt-0.5">{steps}</p>
+      {/* On phones the button goes under the steps, so the words get the full width. */}
+      <div className="min-w-0 flex-1 sm:flex sm:items-start sm:gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">{title}</div>
+          <p className="text-sm text-muted mt-0.5">{steps}</p>
+        </div>
+        <div className="mt-2.5 sm:mt-0 shrink-0">
+          <Button size="sm" onClick={onOpen}>
+            Open {title}
+          </Button>
+        </div>
       </div>
-      <Button size="sm" onClick={onOpen}>
-        Open
-      </Button>
     </li>
   );
 }

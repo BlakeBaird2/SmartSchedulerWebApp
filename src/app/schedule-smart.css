@@ -5533,6 +5533,211 @@ section.ss-due-page {
   }
 }
 
+/*
+ * Phones and small tablets with the planner open: the planner and the calendar
+ * side by side, split down the middle, with the calendar showing one day
+ * (CalendarView), so a task can be dragged straight across onto the day. The
+ * planner's list scrolls in its half; closing the planner gives the calendar the
+ * whole width again.
+ */
+@media (max-width: 820px) {
+  .ss-calendar-page {
+    grid-template-columns: 50% 50%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .ss-calendar-page.ss-panel-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-suggestions {
+    padding: 12px 8px 14px 10px;
+    border-bottom: 0;
+    border-right: 1px solid var(--ss-sidebar-line);
+    box-shadow: 6px 0 18px -12px rgba(20, 30, 50, 0.28);
+  }
+  :root[data-theme="dark"] .ss-calendar-page:not(.ss-panel-closed) .ss-suggestions {
+    box-shadow: 6px 0 20px -12px rgba(0, 0, 0, 0.8);
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-aside-head h1 {
+    font-size: 16px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-planner-close {
+    width: 34px;
+    height: 34px;
+  }
+  /* Next up: its button under the words, in the narrow half. */
+  .ss-calendar-page:not(.ss-panel-closed) .ss-next-up {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 9px 10px 10px 14px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-next-up-place {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    max-width: 100%;
+    margin-top: 8px;
+    height: 30px;
+  }
+  /* New above Search, each the half's full width. */
+  .ss-calendar-page:not(.ss-panel-closed) .ss-planner-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-planner-add,
+  .ss-calendar-page:not(.ss-panel-closed) .ss-planner-search {
+    height: 36px;
+  }
+  /* The week's progress is on Tasks; here the list gets the room. */
+  .ss-calendar-page:not(.ss-panel-closed) .ss-window {
+    display: none;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-mini-task {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 8px;
+    padding: 10px 8px 10px 13px;
+  }
+  /* The calendar's half: one day, a slim time column, and no view menu (closing the planner brings it back). */
+  .ss-calendar-page:not(.ss-panel-closed) .ss-calendar-area {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-controls select {
+    display: none;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-date-title h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 18px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-arrows button,
+  .ss-calendar-page:not(.ss-panel-closed) .ss-controls .ss-today-mini {
+    width: 34px;
+    height: 34px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-week {
+    --ss-gutter: 30px;
+  }
+  .ss-calendar-page:not(.ss-panel-closed) .ss-time-column span {
+    padding-right: 4px;
+    font-size: 9px;
+  }
+}
+
+/*
+ * Phones: Suggest, Calendar and Tasks move to a tab bar along the bottom, like
+ * most phone apps, so the top bar has room for the name, the bell and the
+ * profile without anything squeezed or cut off.
+ */
+@media (max-width: 600px) {
+  .ss-shell {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  .ss-topbar {
+    height: 56px;
+    padding: 0 14px;
+  }
+  .ss-topbar .ss-brand {
+    max-width: none;
+    overflow: visible;
+    font-size: 20px;
+  }
+  .ss-actions {
+    gap: 8px;
+  }
+  .ss-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(58px + env(safe-area-inset-bottom));
+    padding: 0 8px env(safe-area-inset-bottom);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ss-line);
+    background: var(--ss-surface);
+    box-shadow: 0 -6px 20px rgba(20, 20, 18, 0.05);
+  }
+  .ss-nav button {
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .ss-nav button svg,
+  .ss-nav button > svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .ss-nav button[aria-current="page"] {
+    color: var(--ss-accent);
+  }
+  /* The tab you're on: a soft pill behind its icon, instead of the line under it. */
+  .ss-nav button[aria-current="page"]::after {
+    left: 50%;
+    right: auto;
+    top: 7px;
+    bottom: auto;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    translate: -50% 0;
+    background: var(--ss-accent-soft, color-mix(in oklab, var(--ss-accent) 13%, transparent));
+    z-index: -1;
+  }
+  .ss-nav button {
+    isolation: isolate;
+  }
+  .ss-month-grid {
+    grid-auto-rows: minmax(66px, 1fr);
+  }
+  .ss-month-cell {
+    padding: 4px;
+  }
+  /* Phones: each item is a thin bar in its colour, like a phone calendar's month; tap the day to see them. */
+  .ss-month-events {
+    gap: 3px;
+    margin-top: 3px;
+  }
+  .ss-month-event,
+  .ss-month-event[data-all-day] {
+    height: 5px;
+    padding: 0;
+    border-radius: 3px;
+    background: var(--ev);
+    font-size: 0;
+  }
+  .ss-month-event[data-past],
+  .ss-month-event[data-all-day][data-past] {
+    background: color-mix(in oklab, var(--ev) 40%, var(--ss-surface));
+  }
+  .ss-month-event i,
+  .ss-month-event span {
+    display: none;
+  }
+  .ss-more-events {
+    padding: 0;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 360px) {
+  .ss-topbar {
+    padding: 0 10px;
+  }
+  .ss-topbar .ss-brand {
+    font-size: 18px;
+  }
+  .ss-actions {
+    gap: 6px;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Home page (/ and /about), in the app's design.
  * ------------------------------------------------------------------------- */

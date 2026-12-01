@@ -103,14 +103,14 @@ export function CalendarView() {
   const data = useCalendarData();
   const today = new Date();
 
-  // Phones: the week shows three days at a time. The open planner sits above the calendar
-  // (stacked), so the calendar keeps the full width either way.
+  // Phones: the week shows three days at a time, or one beside the open planner (the two
+  // split the screen side by side, so work can be dragged straight onto the day).
   const days = useMemo(() => {
     if (calMode === "day") return [startOfDay(calCursor)];
-    if (phone) return Array.from({ length: 3 }, (_, i) => addDays(startOfDay(calCursor), i));
+    if (phone) return Array.from({ length: panelOpen ? 1 : 3 }, (_, i) => addDays(startOfDay(calCursor), i));
     // The whole week, Sunday to Saturday.
     return eachDayOfInterval({ start: startOfWeek(calCursor, WEEK), end: endOfWeek(calCursor, WEEK) });
-  }, [calMode, calCursor, phone]);
+  }, [calMode, calCursor, phone, panelOpen]);
 
   const step = (dir: number) => {
     if (calMode === "month") setCalCursor(addMonths(calCursor, dir));
@@ -124,7 +124,7 @@ export function CalendarView() {
   // Phones: just the month, as Google Calendar's app does (the year too, outside this one),
   // and its short name ("Nov") beside the open planner or on the narrowest phones. The dates
   // already show along the top.
-  const month = tiny ? "MMM" : "MMMM";
+  const month = tiny || (phone && panelOpen) ? "MMM" : "MMMM";
   const monthOnly = format(days[0], isSameYear(days[0], today) ? month : `${month} yyyy`);
   const fullTitle =
     calMode === "month"
@@ -923,9 +923,11 @@ function PlannedBlock({
 function MonthGrid({ data }: { data: CalData }) {
   const { calCursor, setCalCursor, setCalMode, select, now } = useApp();
   const nowMs = now.getTime();
-  // How many items a day square has room for: two on a phone, three on a computer. A
-  // busier day shows two and a "+N more" line instead, so nothing is cut in half.
-  const fits = useNarrow() ? 2 : 3;
+  // How many items a day square has room for: three. A busier day shows two and a
+  // "+N more" line instead, so nothing is cut in half. On a phone each item is a thin
+  // coloured bar (no words to squeeze in), and "+N" is short.
+  const narrow = useNarrow();
+  const fits = 3;
   const showing = (count: number) => (count <= fits ? count : 2);
   // The prototype's month starts on Sunday.
   const days = useMemo(
@@ -998,7 +1000,12 @@ function MonthGrid({ data }: { data: CalData }) {
                     </button>
                   ),
                 )}
-                {entries.length > fits ? <span className="ss-more-events">+{entries.length - showing(entries.length)} more</span> : null}
+                {entries.length > fits ? (
+                  <span className="ss-more-events">
+                    +{entries.length - showing(entries.length)}
+                    {narrow ? "" : " more"}
+                  </span>
+                ) : null}
               </div>
             </div>
           );

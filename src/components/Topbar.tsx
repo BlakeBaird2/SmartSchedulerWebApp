@@ -173,7 +173,7 @@ export function Notices() {
         <div className="ss-notice" role="note">
           <SsIcon name="spark" size={14} />
           <span className="min-w-0 truncate">
-            <strong>Sample data.</strong> Nothing here is real.
+            <strong>Sample data.</strong> <span className="hidden sm:inline">Nothing here is real.</span>
           </span>
           <span className="ss-notice-actions">
             <Link href="/">Home page</Link>

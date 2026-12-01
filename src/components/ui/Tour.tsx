@@ -8,7 +8,7 @@ import { Dialog } from "./Dialog";
 export type TourStep = {
   title: string;
   body: string;
-  /** A small wireframe drawing of the part of the app this step is about. */
+  /** A picture of the part of the app this step is about. */
   picture: React.ReactNode;
 };
 
@@ -20,7 +20,7 @@ export type TourStep = {
  *
  * - always says where you are ("2 of 4"), with dots you can see at a glance
  * - Back and Next, plus the arrow keys
- * - "Skip" is always there; the last step's button says what happens next
+ * - "Skip" is there until the last step, whose button says what happens next
  */
 export function Tour({ steps, onClose, finishLabel = "Got it" }: { steps: TourStep[]; onClose: () => void; finishLabel?: string }) {
   const [index, setIndex] = useState(0);
@@ -50,8 +50,8 @@ export function Tour({ steps, onClose, finishLabel = "Got it" }: { steps: TourSt
       </p>
       {/* Fixed height, so the dialog doesn't jump between steps. */}
       <div key={index} className="fade-in">
-        <div className="h-56 rounded-xl border border-line overflow-hidden">{step.picture}</div>
-        <p className="mt-4 min-h-[5.25rem] text-[1.0625rem] leading-relaxed">{step.body}</p>
+        <div className="h-40 sm:h-56 rounded-xl border border-line overflow-hidden">{step.picture}</div>
+        <p className="mt-3 sm:mt-4 min-h-[5.25rem] text-[0.9375rem] sm:text-[1.0625rem] leading-relaxed">{step.body}</p>
       </div>
 
       <div className="mt-2 flex items-center justify-center gap-1.5" aria-hidden>
@@ -67,13 +67,17 @@ export function Tour({ steps, onClose, finishLabel = "Got it" }: { steps: TourSt
       </div>
 
       <div ref={actions} className="mt-4 pt-4 border-t border-line flex items-center gap-2">
-        <Button variant="quiet" onClick={onClose}>
-          Skip
-        </Button>
+        {/* Skip until the last step, whose own button already ends it (and needs the room on a phone). */}
+        {last ? null : (
+          <Button variant="quiet" onClick={onClose}>
+            Skip
+          </Button>
+        )}
         <div className="ml-auto flex items-center gap-2">
           {index > 0 ? (
-            <Button icon={ArrowLeft} onClick={() => setIndex(index - 1)}>
-              Back
+            // Just the arrow on a phone, so the button beside it keeps its words on one line.
+            <Button icon={ArrowLeft} aria-label="Back" onClick={() => setIndex(index - 1)}>
+              <span className="hidden sm:inline">Back</span>
             </Button>
           ) : null}
           {last ? (
