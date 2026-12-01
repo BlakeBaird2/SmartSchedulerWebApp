@@ -71,8 +71,8 @@ export function Landing({ variant = "home" }: { variant?: LandingVariant }) {
             <img
               src="/landing/drag-to-plan.webp"
               alt="Dragging a task, Study for exam (1 hour), from the planner into a free hour on the calendar, where it becomes a 10:00 to 11:00 AM block."
-              width={1429}
-              height={923}
+              width={1546}
+              height={860}
               loading="lazy"
               decoding="async"
             />
