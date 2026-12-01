@@ -5755,10 +5755,10 @@ section.ss-due-page {
 }
 
 /*
- * "Too many places to check?": hand-drawn calendar icons in a low arch, and
- * hand-drawn arrows curving down from each into the laptop, which
- * follows straight on (CalendarFunnel.tsx). The art is 1000 × 330, about as wide as the
- * laptop, so the arrows land on it; the icons sit on it by percentage.
+ * "Too many calendars?": the calendar icons in a low arch, and arrows from each
+ * down onto the laptop, which follows straight on (CalendarFunnel.tsx). The art
+ * is 1000 × 290, about as wide as the laptop, so the arrows land on its lid;
+ * the icons sit on it by percentage.
  */
 .ss-funnel {
   margin: 0 auto;
@@ -5766,8 +5766,8 @@ section.ss-due-page {
 .ss-funnel-art {
   position: relative;
   max-width: 1000px;
-  margin: 26px auto 0;
-  aspect-ratio: 1000 / 330;
+  margin: 22px auto 0;
+  aspect-ratio: 1000 / 290;
 }
 .ss-funnel-art > svg {
   position: absolute;
@@ -5778,15 +5778,42 @@ section.ss-due-page {
 }
 .ss-funnel-arrow path {
   fill: none;
-  stroke: var(--ss-ink);
-  stroke-width: 3;
+  stroke: var(--ss-accent);
+  stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+/* Flow: solid brand-blue arrows with filled heads, like the arrow in the drag-to-plan picture. */
+.ss-funnel-arrow .ss-funnel-head {
+  fill: var(--ss-accent);
+}
+/* Dots: a dotted trail in brand blue, with an open chevron. */
+.ss-funnel[data-arrows="dots"] .ss-funnel-arrow path:first-child {
+  stroke-width: 5;
+  stroke-dasharray: 0 0.028;
+}
+.ss-funnel[data-arrows="dots"] .ss-funnel-head {
+  fill: none;
+  stroke-width: 4;
+}
+/* Merge: one thin line in each calendar's colour, meeting in a single blue arrow. */
+.ss-funnel-feed path {
+  stroke-width: 3.5;
+  opacity: 0.85;
+}
+.ss-funnel-trunk path {
+  stroke-width: 6;
+}
 @media (max-width: 560px) {
   .ss-funnel-arrow path {
+    stroke-width: 3;
+  }
+  .ss-funnel-feed path {
     stroke-width: 2;
+  }
+  .ss-funnel-trunk path {
+    stroke-width: 4;
   }
 }
 .ss-funnel-icon {
@@ -5813,6 +5840,10 @@ section.ss-due-page {
       animation: ss-funnel-show linear both;
       animation-timeline: view();
       animation-range: cover 40% cover 47%;
+    }
+    /* A dotted trail fades in rather than drawing (drawing would undo its dots). */
+    .ss-funnel[data-arrows="dots"] .ss-funnel-arrow > path:first-child {
+      animation-name: ss-funnel-show;
     }
     .ss-funnel-icon {
       animation: ss-funnel-settle linear both;
@@ -5905,22 +5936,27 @@ section.ss-due-page {
 }
 @media (min-width: 821px) and (max-height: 1050px) {
   .ss-home main {
-    zoom: 0.82;
+    zoom: 0.86;
   }
 }
 @media (min-width: 821px) and (max-height: 960px) {
   .ss-home main {
-    zoom: 0.76;
+    zoom: 0.8;
   }
 }
 @media (min-width: 821px) and (max-height: 890px) {
   .ss-home main {
-    zoom: 0.68;
+    zoom: 0.76;
+  }
+}
+@media (min-width: 821px) and (max-height: 850px) {
+  .ss-home main {
+    zoom: 0.7;
   }
 }
 @media (min-width: 821px) and (max-height: 800px) {
   .ss-home main {
-    zoom: 0.6;
+    zoom: 0.62;
   }
 }
 
