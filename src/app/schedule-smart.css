@@ -1346,11 +1346,14 @@
 .ss-next-up-place:hover {
   background: var(--ss-brand-hover);
 }
-/* Past-due work, pinned above the rest of the planner's list. */
+/*
+ * Past-due work, pinned above the rest of the planner's list, in light red so
+ * it can't be missed: a red heading with a count badge, and each card tinted
+ * red with a red edge instead of its class's stripe ("7h late" in red says by
+ * how much). Its class still shows by name.
+ */
 .ss-overdue {
-  margin-bottom: 14px;
-  padding-bottom: 4px;
-  border-bottom: 1px dashed color-mix(in oklab, var(--ss-danger) 35%, var(--ss-line));
+  margin-bottom: 16px;
 }
 .ss-overdue-label {
   display: flex;
@@ -1366,6 +1369,45 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+/* How many are overdue, as a small red badge. */
+.ss-overdue-label span:last-child {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ss-danger);
+  color: var(--ss-surface);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.ss-overdue .ss-mini-task {
+  padding-left: 14px;
+  border-color: color-mix(in oklab, var(--ss-danger) 32%, var(--ss-line));
+  background: color-mix(in oklab, var(--ss-danger) 7%, var(--ss-surface));
+  box-shadow: 0 1px 2px rgba(150, 40, 40, 0.08);
+}
+:root[data-theme="dark"] .ss-overdue .ss-mini-task {
+  border-color: color-mix(in oklab, var(--ss-danger) 40%, var(--ss-line));
+  background: color-mix(in oklab, var(--ss-danger) 13%, var(--ss-surface));
+}
+.ss-overdue .ss-mini-task::before {
+  display: none;
+}
+.ss-overdue .ss-mini-task:hover,
+.ss-overdue .ss-mini-task[data-pressing] {
+  border-color: color-mix(in oklab, var(--ss-danger) 60%, var(--ss-line));
+}
+.ss-overdue .ss-mini-task .ss-minutes {
+  background: color-mix(in oklab, var(--ss-danger) 12%, var(--ss-surface));
+  color: var(--ss-danger);
+}
+/* Being dragged, it looks like any other card being dragged. */
+.ss-overdue .ss-mini-task[data-picked] {
+  border-color: var(--ss-accent);
+  background: var(--ss-accent-tint);
 }
 .ss-window-done strong {
   display: block;
