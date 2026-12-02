@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { addDays, format, isSameDay } from "date-fns";
 import { nextUpReason, pickNextUp, slotWhen, type NextUp } from "@/lib/nextUp";
-import { LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
+import { DEFAULT_LOOK_AHEAD, LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
 import type { Task } from "@/lib/types";
 import { dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Undo2 } from "lucide-react";
 import { SsIcon } from "./SsIcon";
 
 /** Phones and small tablets, where the planner sits across the top or down the left (the calendar's 820px). */
@@ -190,6 +190,29 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
   const stackLabel =
     stack === "all" ? "All classes" : stack === "school" ? "School only" : stack === "personal" ? "Personal" : (model.courseById.get(stack)?.code ?? "One class");
   const summary = `${SORTS.find((s) => s.id === todoSort)?.label} · ${stackLabel} · ${LOOK[lookAhead].title}`;
+  // Whether any filter differs from the usual, for a dot on the folded Filters button.
+  const filtered = todoSort !== "due" || stack !== "all" || lookAhead !== DEFAULT_LOOK_AHEAD;
+  // Across the top of a phone, the filters open as a dropdown; a tap anywhere else closes it.
+  const filtersRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!acrossTop || !plannerFilters) return;
+    const away = (e: PointerEvent) => {
+      if (filtersRef.current?.contains(e.target as Node)) return;
+      setPlannerFilters(false);
+      // That tap only closes the dropdown; it doesn't also act on what's under it (a free time on the calendar, say).
+      const swallow = (ev: MouseEvent) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", swallow, true), 400);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [acrossTop, plannerFilters, setPlannerFilters]);
+  // Across the top of a phone, carrying a task out of the planner folds it to a slim bar
+  // ("Put back in planner"), so the whole day shows; it opens again once the task is let go.
+  const folded = acrossTop && drag?.kind === "new" && drag.away;
   // The last day in view, for "through Thu, Nov 20".
   const until = useLookAheadEnd();
   const lastDay = until ? addDays(until, -1) : null;
@@ -212,8 +235,17 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
       data-drop-list
       data-drop-target={(drag?.kind === "move" && Boolean(drag.blockId)) || undefined}
       data-drop-over={drag?.target?.kind === "list" || undefined}
+      data-folded={folded || undefined}
+      data-over={(folded && drag?.overList) || undefined}
       aria-labelledby="planner-title"
     >
+      {acrossTop ? (
+        <div className="ss-planner-putback" aria-hidden={!folded}>
+          <Undo2 size={17} aria-hidden />
+          <span className="ss-putback-idle">Put back in planner</span>
+          <span className="ss-putback-over">Let go to put it back</span>
+        </div>
+      ) : null}
       <div className="ss-aside-head">
         <div>
           {/* The title and Close share one row, at the calendar header's height, so the top line never shifts. */}
@@ -268,7 +300,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         </form>
       </div>
 
-      <div className="ss-filters" data-collapsed={!plannerFilters || undefined}>
+      <div ref={filtersRef} className="ss-filters" data-collapsed={!plannerFilters || undefined} data-filtered={filtered || undefined}>
         <button
           className="ss-filters-toggle"
           aria-expanded={plannerFilters}
@@ -276,7 +308,8 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
           onClick={() => setPlannerFilters(!plannerFilters)}
           title={plannerFilters ? "Hide the filters" : "Show the filters"}
         >
-          <span>FILTERS</span>
+          <SlidersHorizontal size={15} className="ss-filters-icon" aria-hidden />
+          <span>Filters</span>
           {!plannerFilters ? <em>{summary}</em> : null}
           <SsIcon name="chevronRight" size={16} />
         </button>
@@ -322,7 +355,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 
       <div className="ss-queue-label">
         <span className="inline-flex items-center gap-1.5">
-          <SsIcon name="grip" size={13} /> {results ? "SEARCH RESULTS" : "DRAG TO SCHEDULE"}
+          <SsIcon name="grip" size={13} /> {results ? "SEARCH RESULTS" : acrossTop ? "HOLD & DRAG ONTO YOUR DAY" : "DRAG TO SCHEDULE"}
         </span>
         <span aria-live="polite">{results ? `${results.length} FOUND` : `${shown.length} ITEMS`}</span>
       </div>

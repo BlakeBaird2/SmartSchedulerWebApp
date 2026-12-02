@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   addDays,
   addMonths,
@@ -26,7 +26,7 @@ import { useDaySwipe } from "./daySwipe";
 import { readHourPx, usePinchZoom } from "./pinchZoom";
 import { DragGhost } from "./DragGhost";
 import { OpenPlannerButton, PlannerPanel } from "./PlannerPanel";
-import { beginPlanDrag, blockBox, dragSourceRef, drawnMs, RESIZE_HOLD_MS, targetStart, usePlanDrag, type DropTarget } from "./planDrag";
+import { beginPlanDrag, blockBox, dragSourceRef, drawnMs, RESIZE_HOLD_MS, targetStart, usePlanDrag, type DropTarget, PLAN_DRAG_EDGE_EVENT } from "./planDrag";
 import { SsIcon } from "./SsIcon";
 
 /** The calendar's week starts on Sunday, the day for planning the week ahead. */
@@ -121,6 +121,13 @@ export function CalendarView() {
   const unit = calMode === "month" ? "month" : calMode === "week" && !phone ? "week" : "day";
   // Phones: swiping turns to the next or previous days, as many as are showing (as in Google Calendar's app).
   const swipe = (n: number) => setCalCursor(addDays(calCursor, n));
+  // Phones: holding dragged work at the screen's edge turns the day (planDrag.ts), so it can be planned on another day.
+  useEffect(() => {
+    if (!phone || calMode === "month") return;
+    const onEdge = (e: Event) => setCalCursor(addDays(calCursor, (e as CustomEvent<number>).detail));
+    window.addEventListener(PLAN_DRAG_EDGE_EVENT, onEdge);
+    return () => window.removeEventListener(PLAN_DRAG_EDGE_EVENT, onEdge);
+  }, [phone, calMode, calCursor, setCalCursor]);
 
   // Phones: just the month (never the year), as Google Calendar's app does, and its short
   // name ("Nov") beside the open planner or on the narrowest phones. The dates already
