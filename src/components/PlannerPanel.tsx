@@ -8,7 +8,7 @@ import type { Task } from "@/lib/types";
 import { dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
-import { ChevronDown, SlidersHorizontal, Undo2 } from "lucide-react";
+import { SlidersHorizontal, Undo2 } from "lucide-react";
 import { SsIcon } from "./SsIcon";
 
 /** Phones and small tablets, where the planner sits across the top or down the left (the calendar's 820px). */
@@ -415,9 +415,9 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 
 /**
  * The planner's list, as its own scrolling area when the planner is across the
- * top of a phone. It says when there's more: the list fades out at the edge
- * that has more, and a "More below" button at the bottom scrolls it down a
- * screenful (gone once the end is reached). Elsewhere it's just a wrapper.
+ * top of a phone. It shows there's more the way a list should: the next card
+ * peeks in at the bottom, softly faded at whichever edge has more. Elsewhere
+ * it's just a wrapper.
  */
 function PlannerScroll({ count, children }: { count: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -443,15 +443,6 @@ function PlannerScroll({ count, children }: { count: number; children: React.Rea
       <div ref={ref} className="ss-planner-scroll" onScroll={measure}>
         {children}
       </div>
-      {edges.below ? (
-        <button
-          type="button"
-          className="ss-planner-more"
-          onClick={() => ref.current?.scrollBy({ top: Math.max(120, (ref.current?.clientHeight ?? 200) * 0.8), behavior: "smooth" })}
-        >
-          <ChevronDown size={15} aria-hidden /> More below
-        </button>
-      ) : null}
     </div>
   );
 }

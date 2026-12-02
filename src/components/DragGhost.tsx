@@ -3,15 +3,16 @@
 import { useEffect, useReducer } from "react";
 import { createPortal } from "react-dom";
 import { clock } from "@/lib/ui";
-import { slotRect, targetStart, usePlanDrag } from "./planDrag";
+import { glideRect, slotRect, targetStart, usePlanDrag } from "./planDrag";
 import { useApp } from "./context";
 
 /**
  * What is being dragged. It starts out the size of what was picked up (a planner
  * card, or a block on the calendar) and follows the pointer, held where it was
- * grabbed. Over the calendar it glides into the slot it would drop into and takes
- * the block's real size there, so letting go just leaves it in place. On a touch
- * screen it floats above the finger, so the finger doesn't hide it.
+ * grabbed. Over the calendar it takes the block's real size and keeps gliding
+ * with the pointer (it never jumps from time to time), while a dashed outline
+ * shows the snapped slot it will land in and its label says that time. On a
+ * touch screen it floats above the finger, so the finger doesn't hide it.
  */
 export function DragGhost() {
   const drag = usePlanDrag();
@@ -29,18 +30,15 @@ export function DragGhost() {
   if (!drag || drag.kind === "resize") return null;
   const target = drag.target;
   const slot = target?.kind === "grid" ? slotRect(target) : null;
+  // Moving or scheduling: the block follows the pointer; resizing has no ghost.
+  const glide = target?.kind === "grid" ? glideRect(drag, target) : null;
+  const clip = (r: { clipTop: number; clipBottom: number }) => (r.clipTop || r.clipBottom ? `inset(${r.clipTop}px 0 ${r.clipBottom}px 0 round 7px)` : undefined);
 
   let style: React.CSSProperties;
   let note: string;
-  if (slot && target?.kind === "grid") {
+  if (slot && glide && target?.kind === "grid") {
     const start = targetStart(target);
-    style = {
-      left: slot.left,
-      top: slot.top,
-      width: slot.width,
-      height: slot.height,
-      clipPath: slot.clipTop || slot.clipBottom ? `inset(${slot.clipTop}px 0 ${slot.clipBottom}px 0 round 7px)` : undefined,
-    };
+    style = { left: glide.left, top: glide.top, width: glide.width, height: glide.height, clipPath: clip(glide) };
     // A short block has room for its start beside the title, as on the calendar.
     note = slot.height < 40 ? clock(start) : `${clock(start)} – ${clock(new Date(start.getTime() + drag.minutes * 60_000))}`;
   } else {
@@ -52,6 +50,9 @@ export function DragGhost() {
   }
 
   return createPortal(
+    <>
+    {/* Where it will land: the snapped slot, outlined, gliding from time to time. */}
+    {slot ? <div className="ss-ghost-slot" style={{ left: slot.left, top: slot.top, width: slot.width, height: slot.height, clipPath: clip(slot) }} aria-hidden /> : null}
     <div
       className="ss-ghost"
       style={{ ...style, "--gc": drag.color } as React.CSSProperties}
@@ -65,7 +66,8 @@ export function DragGhost() {
     >
       <strong>{drag.title}</strong>
       <span>{note}</span>
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

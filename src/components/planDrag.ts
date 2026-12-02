@@ -445,6 +445,35 @@ export function slotRect(t: Extract<DropTarget, { kind: "grid" }>): { left: numb
   };
 }
 
+/**
+ * Where the dragged block is drawn while it's over the calendar: in the drop
+ * column, its real size, but following the pointer smoothly rather than jumping
+ * from one snapped time to the next (as in Google Calendar). The snapped slot it
+ * will land in is shown separately (slotRect).
+ */
+export function glideRect(d: PlanDrag, t: Extract<DropTarget, { kind: "grid" }>): ReturnType<typeof slotRect> {
+  const slot = slotRect(t);
+  const col = document.querySelector<HTMLElement>(`[data-drop-day="${t.dayStart}"]`);
+  if (!slot || !col || d.kind === "resize") return slot;
+  const r = col.getBoundingClientRect();
+  const min = Number(col.dataset.dropMin);
+  const max = Number(col.dataset.dropMax);
+  const ppm = Number(col.dataset.dropPpm);
+  const origin = r.top + col.clientTop + Number(col.dataset.dropTop);
+  // The same bounds the drop itself keeps to (targetAt), without the snapping.
+  const latest = Math.max(min, max - Math.min(d.minutes, 60));
+  const start = Math.min(latest, Math.max(min, min + (d.y - origin) / ppm - d.grab));
+  const box = blockBox((start - min) * ppm, (t.endMinute - t.startMinute) * ppm);
+  const top = origin + box.top;
+  const frame = col.closest<HTMLElement>("[data-drag-scroll]")?.getBoundingClientRect();
+  return {
+    ...slot,
+    top,
+    clipTop: frame ? Math.max(0, frame.top - top) : 0,
+    clipBottom: frame ? Math.max(0, top + slot.height - frame.bottom) : 0,
+  };
+}
+
 export function targetStart(t: Extract<DropTarget, { kind: "grid" }>): Date {
   const d = new Date(t.dayStart);
   d.setMinutes(t.startMinute);

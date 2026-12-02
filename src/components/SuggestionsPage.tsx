@@ -5,7 +5,7 @@
  * short list of what else to put on the calendar. They still place everything
  * themselves — the page only ranks and explains.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, format, isSameDay, isTomorrow } from "date-fns";
 import { nextUpReason, openSlots, pickNextUp, pickSuggestions, slotWhen, type NextUp, type Slot } from "@/lib/nextUp";
 import { lookAheadEnd, todoList, windowProgress } from "@/lib/todos";
@@ -15,6 +15,47 @@ import type { Task } from "@/lib/types";
 import { readFirstAha, writeFirstAha, type FirstAha } from "./store";
 import { useApp } from "./context";
 import { SsIcon } from "./SsIcon";
+
+/** The most Upcoming work rows ever shown (a tall screen); phones show the first few. */
+const MAX_UPCOMING = 14;
+const PHONE_UPCOMING = 7;
+/** About how tall one Upcoming work row is (px), to work out how many fit. */
+const ROW_PX = 64;
+
+/**
+ * How many Upcoming work rows to show. Side by side on a computer, as many as fit
+ * the height of the left column (Work on now and Your week), and then the rows
+ * share that height exactly (`fill`), so the two columns end level. Stacked (a
+ * narrow window or a phone), a fixed handful.
+ */
+function useUpcomingFit(available: number, col: React.RefObject<HTMLDivElement | null>, list: React.RefObject<HTMLElement | null>) {
+  const [fit, setFit] = useState<number | null>(null);
+  useEffect(() => {
+    const left = col.current;
+    const right = list.current;
+    if (!left || !right) return;
+    const measure = () => {
+      // Stacked: the column has no box of its own (display: contents).
+      if (getComputedStyle(left).display === "contents") return setFit(null);
+      const label = right.querySelector(".ss-suggest-label");
+      const labelH = label ? label.getBoundingClientRect().height + 8 : 26;
+      // (Less the list's 2px of border.)
+      const room = left.getBoundingClientRect().height - labelH - 2;
+      setFit(Math.max(3, Math.floor(room / ROW_PX)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(left);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [available, col, list]);
+  const count = fit === null ? Math.min(available, PHONE_UPCOMING) : Math.min(available, fit);
+  // Stretch the rows to the column's height only when there are enough of them to fill it.
+  return { count, fill: fit !== null && available >= fit };
+}
 
 /** Work still to schedule, soonest-due first (same ranking as the calendar planner). */
 function useUnscheduled(): Task[] {
@@ -41,9 +82,13 @@ export function SuggestionsPage() {
   const gaps = useMemo(() => plan.days.flatMap((d) => d.gaps), [plan.days]);
   const next = useMemo(() => pickNextUp(todos, gaps, now), [todos, gaps, now]);
   const more = useMemo(() => {
-    const all = pickSuggestions(todos, gaps, now, 8);
-    return next ? all.filter((s) => s.task.id !== next.task.id).slice(0, 7) : all.slice(0, 7);
+    const all = pickSuggestions(todos, gaps, now, MAX_UPCOMING + 1);
+    return next ? all.filter((s) => s.task.id !== next.task.id).slice(0, MAX_UPCOMING) : all.slice(0, MAX_UPCOMING);
   }, [todos, gaps, now, next]);
+  // On a computer, Upcoming work shows as many as fit beside the left column, so both end level.
+  const colRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const shown = useUpcomingFit(more.length, colRef, listRef);
 
   const [aha, setAha] = useState<FirstAha>(() => readFirstAha());
   const demo = Boolean(ws.demo);
@@ -114,7 +159,7 @@ export function SuggestionsPage() {
       ) : null}
 
       {/* The left column on a computer: the answer, then the week at a glance. */}
-      <div className="ss-suggest-col">
+      <div ref={colRef} className="ss-suggest-col">
       {next ? (
         <section className="ss-suggest-now" aria-labelledby="suggest-now-title">
           <h2 className="ss-suggest-label" id="suggest-now-title">
@@ -169,12 +214,12 @@ export function SuggestionsPage() {
       </div>
 
       {more.length > 0 ? (
-        <section className="ss-suggest-list" aria-labelledby="suggest-more-title">
+        <section ref={listRef} className="ss-suggest-list" data-fill={shown.fill || undefined} aria-labelledby="suggest-more-title">
           <h2 className="ss-suggest-label" id="suggest-more-title">
-            Also worth scheduling
+            Upcoming work
           </h2>
           <ul>
-            {more.map((item) => {
+            {more.slice(0, shown.count).map((item) => {
               const course = item.task.courseId ? model.courseById.get(item.task.courseId) : undefined;
               const when = item.slot ? slotWhen(item.slot.start, now) : null;
               return (
