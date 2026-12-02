@@ -149,7 +149,8 @@ export function TasksPage() {
   // Which classes show: null is all of them, otherwise the ids picked ("personal" for work that isn't a class's).
   const [shownAreas, setShownAreas] = useState<string[] | null>(null);
   const [search, setSearch] = useState("");
-  const [showDone, setShowDone] = useState(true);
+  // What's done stays out of the way unless asked for.
+  const [showDone, setShowDone] = useState(false);
   const split = tasksLayout === "split";
   // A list just added, so its name can be typed straight away.
   const [added, setAdded] = useState<string | null>(null);
