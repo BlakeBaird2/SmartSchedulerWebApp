@@ -205,12 +205,6 @@ export function beginPlanDrag(
      * `touch-action: pan-y` on the element, so the browser leaves sideways moves alone.)
      */
     sideways?: boolean;
-    /**
-     * By touch, a move that's mostly downward picks it up at once: for the
-     * planner across the top of a phone, whose cards scroll sideways, with the
-     * calendar below. (Pair with `touch-action: pan-x`.)
-     */
-    downward?: boolean;
   } = {},
 ) {
   if (current || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -313,12 +307,6 @@ export function beginPlanDrag(
         const dy = Math.abs(y - startY);
         // Sideways, toward the calendar (anything flatter than about 45°): pick it up now.
         if (opts.sideways && dx > TOUCH_SLOP && dx >= dy) {
-          activate();
-          update();
-          return;
-        }
-        // Down, toward the calendar under the planner: pick it up now.
-        if (opts.downward && y - startY > TOUCH_SLOP && y - startY >= dx) {
           activate();
           update();
           return;

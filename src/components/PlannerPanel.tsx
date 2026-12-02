@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addDays, format, isSameDay } from "date-fns";
 import { nextUpReason, pickNextUp, slotWhen } from "@/lib/nextUp";
 import { LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
@@ -8,25 +8,8 @@ import type { Task } from "@/lib/types";
 import { dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
+import { ChevronDown } from "lucide-react";
 import { SsIcon } from "./SsIcon";
-
-/** Phones and small tablets, where the planner sits across the top or down the left (the same 820px as the calendar's layout). */
-const PLANNER_PHONE_QUERY = "(max-width: 820px)";
-function subscribePlannerPhone(cb: () => void) {
-  const q = window.matchMedia(PLANNER_PHONE_QUERY);
-  q.addEventListener("change", cb);
-  return () => q.removeEventListener("change", cb);
-}
-/** Whether the planner is across the top of a phone, where its cards scroll sideways and are pulled down onto the calendar. */
-function usePlannerAcrossTop(): boolean {
-  const { plannerPhone } = useApp();
-  const narrow = useSyncExternalStore(
-    subscribePlannerPhone,
-    () => window.matchMedia(PLANNER_PHONE_QUERY).matches,
-    () => false,
-  );
-  return narrow && plannerPhone === "top";
-}
 
 /** The work the planner's filters cover: everything, or one class's. */
 function usePlannerTasks(): Task[] {
@@ -251,6 +234,8 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         </form>
       </div>
 
+      {/* On a computer this wrapper does nothing (display: contents). With the planner across the top of a phone, it's the part that scrolls. */}
+      <PlannerScroll count={shown.length}>
       <div className="ss-filters" data-collapsed={!plannerFilters || undefined}>
         <button
           className="ss-filters-toggle"
@@ -354,7 +339,51 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
       <button className="ss-view-all" onClick={() => setView("tasks")}>
         View all tasks <SsIcon name="chevronRight" />
       </button>
+      </PlannerScroll>
     </aside>
+  );
+}
+
+/**
+ * The planner's list, as its own scrolling area when the planner is across the
+ * top of a phone. It says when there's more: the list fades out at the edge
+ * that has more, and a "More below" button at the bottom scrolls it down a
+ * screenful (gone once the end is reached). Elsewhere it's just a wrapper.
+ */
+function PlannerScroll({ count, children }: { count: number; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ above: false, below: false });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const above = el.scrollTop > 4;
+    const below = el.scrollTop + el.clientHeight < el.scrollHeight - 4;
+    setEdges((e) => (e.above === above && e.below === below ? e : { above, below }));
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    return () => ro.disconnect();
+  }, [measure, count]);
+  return (
+    <div className="ss-planner-scroll-wrap" data-more-above={edges.above || undefined} data-more-below={edges.below || undefined}>
+      <div ref={ref} className="ss-planner-scroll" onScroll={measure}>
+        {children}
+      </div>
+      {edges.below ? (
+        <button
+          type="button"
+          className="ss-planner-more"
+          onClick={() => ref.current?.scrollBy({ top: Math.max(120, (ref.current?.clientHeight ?? 200) * 0.8), behavior: "smooth" })}
+        >
+          <ChevronDown size={15} aria-hidden /> More below
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -478,7 +507,6 @@ function minutesLabel(m: number): string {
 function PlannerTask({ task }: { task: Task }) {
   const { model, now, ws, select, setEstimate, scheduleTask, scheduleOnDay, newWork } = useApp();
   const drag = usePlanDrag();
-  const acrossTop = usePlannerAcrossTop();
   const [editing, setEditing] = useState(false);
   const course = task.courseId ? model.courseById.get(task.courseId) : undefined;
   const due = dueLabel(task.dueAt ? new Date(task.dueAt) : null, now);
@@ -525,9 +553,8 @@ function PlannerTask({ task }: { task: Task }) {
             if (target.kind === "grid") scheduleTask(task, targetStart(target));
             else if (target.kind === "date") scheduleOnDay(task, new Date(target.dayStart));
           },
-          // By touch: toward the calendar picks it up at once (sideways when the planner is
-          // beside it, down when it's across the top), or a short press and hold.
-          acrossTop ? { downward: true, holdMs: 250 } : { sideways: true, holdMs: 250 },
+          // By touch: a sideways swipe picks it up at once (up and down scrolls the list), or a short press and hold.
+          { sideways: true, holdMs: 250 },
         );
       }}
     >
