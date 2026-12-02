@@ -1354,36 +1354,66 @@
  * the day stacked. It reads as part of the card, not a button floating on it.
  */
 .ss-place-stub {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
+  position: relative;
   min-width: 86px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
   color: var(--ss-on-brand);
   background: var(--ss-brand);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.25;
   white-space: nowrap;
   transition: background-color 0.15s ease;
 }
 .ss-place-stub:hover {
   background: var(--ss-brand-hover);
 }
-.ss-place-stub svg {
-  margin-bottom: 3px;
-  opacity: 0.9;
+/* The white circle with its plus, at the panel's exact middle. */
+.ss-stub-plus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ss-brand);
+  box-shadow: 0 2px 6px rgba(10, 30, 80, 0.22);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
-.ss-place-stub strong {
-  font-size: 14px;
+.ss-stub-plus svg {
+  display: block;
+}
+/* The time and the day, small, just under the circle. */
+.ss-stub-when {
+  position: absolute;
+  top: calc(50% + 15px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+.ss-stub-when strong {
+  font-size: 11.5px;
   font-weight: 750;
-  letter-spacing: -0.01em;
 }
-.ss-place-stub span {
-  opacity: 0.88;
+.ss-stub-when span {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+/* Pressed: the circle sinks a little. */
+.ss-place-stub:hover .ss-stub-plus {
+  box-shadow: 0 3px 9px rgba(10, 30, 80, 0.3);
+}
+.ss-place-stub:active .ss-stub-plus {
+  transform: scale(0.9);
+  box-shadow: 0 1px 3px rgba(10, 30, 80, 0.25);
 }
 /* Next up: the stub spans the card's height on its right, and the words keep the rest. */
 .ss-next-up {
@@ -6291,7 +6321,7 @@ section.ss-due-page {
   padding: 0;
 }
 .ss-mini-task[data-suggested] > .min-w-0 {
-  padding: 10px 12px 10px 15px;
+  padding: 12px 12px 12px 15px;
 }
 .ss-suggested-place {
   align-self: stretch;
@@ -6362,11 +6392,28 @@ section.ss-due-page {
     height: 34px;
     margin: 8px -10px 0 -14px;
   }
-  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place svg {
-    margin: 0;
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place strong {
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) :is(.ss-next-up-place .ss-stub-plus, .ss-next-up-place .ss-stub-when) {
+    position: static;
+    translate: none;
+  }
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place .ss-stub-plus {
+    width: 22px;
+    height: 22px;
+  }
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place .ss-stub-when {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place .ss-stub-when strong {
     font-size: 13px;
+  }
+  .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-next-up-place .ss-stub-when span {
+    font-size: 12px;
   }
   /* New above Search, each the half's full width. */
   .ss-calendar-page[data-planner="left"]:not(.ss-panel-closed) .ss-planner-actions {

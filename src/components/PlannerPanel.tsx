@@ -8,7 +8,7 @@ import type { Task } from "@/lib/types";
 import { clock, dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
-import { SlidersHorizontal, Undo2 } from "lucide-react";
+import { Plus, SlidersHorizontal, Undo2 } from "lucide-react";
 import { SsIcon } from "./SsIcon";
 
 /** Phones and small tablets, where the planner sits across the top or down the left (the calendar's 820px). */
@@ -666,9 +666,10 @@ function PlannerTask({ task, suggested }: { task: Task; suggested?: NextUp }) {
 
 /**
  * The suggested task's free time, as the card's own right-hand edge (like a
- * ticket stub) rather than a button floating on it: a calendar icon, the time,
- * and the day, in brand blue, the card's full height. Tapping it puts the task
- * there. On the half-width planner it becomes the card's footer instead (CSS).
+ * ticket stub) rather than a button floating on it: in brand blue, the card's
+ * full height, with a white circle holding a plus at its middle (so it plainly
+ * adds something) and the time and day small under it. Tapping it puts the
+ * task there. On the half-width planner it becomes the card's footer (CSS).
  */
 function PlaceStub({ start, label, onPlace, className }: { start: Date; label: string; onPlace: () => void; className: string }) {
   const { now } = useApp();
@@ -685,9 +686,13 @@ function PlaceStub({ start, label, onPlace, className }: { start: Date; label: s
       aria-label={label}
       title="Put it on your calendar"
     >
-      <SsIcon name="calendar" size={15} />
-      <strong>{clock(start)}</strong>
-      <span>{day}</span>
+      <span className="ss-stub-plus" aria-hidden>
+        <Plus size={15} strokeWidth={3} />
+      </span>
+      <span className="ss-stub-when">
+        <strong>{clock(start)}</strong>
+        <span>{day}</span>
+      </span>
     </button>
   );
 }
