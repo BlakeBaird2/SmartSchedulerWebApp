@@ -5715,13 +5715,15 @@ section.ss-due-page {
 
 /*
  * Phones and small tablets, planner across the top (the default; Settings →
- * Appearance can put it on the left instead). It drops down over the calendar
- * as a sheet with rounded bottom corners. Next up, New and Search stay put at
- * the top; under them the work to schedule scrolls up and down in its own
- * area, and says so: the count of tasks in its heading, a fade at whichever
- * edge has more, and a "More below" button until the end is reached. Hold a
- * card, or swipe it sideways, to pick it up and drag it onto the calendar below
- * (planDrag.ts). The filters and the week's progress follow the list.
+ * Appearance can put it on the left instead). A compact sheet over the
+ * calendar, with rounded bottom corners, in three parts:
+ *   1. New, Search and Close in one row;
+ *   2. the filters and the week's progress in one row, always in view;
+ *   3. the work to schedule, scrolling up and down in its own area, led by the
+ *      suggested task (PlannerPanel), then anything overdue, then the rest.
+ * The list says when there's more: its count, a fade at the edge that has
+ * more, and a "More below" button. Hold a card, or swipe it sideways, to pick
+ * it up and drag it onto the calendar below (planDrag.ts).
  */
 @media (max-width: 820px) {
   .ss-calendar-page[data-planner="top"] {
@@ -5729,11 +5731,13 @@ section.ss-due-page {
   }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: min(390px, 62%) minmax(0, 1fr);
+    grid-template-rows: min(272px, 52%) minmax(0, 1fr);
   }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 8px;
     padding: 10px 12px 0;
     overflow: hidden;
     border: 0;
@@ -5744,40 +5748,112 @@ section.ss-due-page {
   :root[data-theme="dark"] .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions {
     box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.85);
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions > * {
-    flex: none;
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-aside-title {
-    min-height: 0;
+
+  /* 1. New, Search and Close, one row. (The title stays for screen readers.) */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) :is(.ss-aside-head, .ss-aside-head > div, .ss-aside-title, .ss-planner-actions) {
+    display: contents;
   }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-aside-head h1 {
-    font-size: 17px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-close {
-    width: 36px;
-    height: 36px;
-  }
-  /* Next up, two lines (what, and its button): each card below says when it's due. */
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-next-up {
-    margin-top: 6px;
-    padding: 7px 10px 7px 15px;
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-next-up p {
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-aside-head p {
     display: none;
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-actions {
-    margin-top: 8px;
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-add {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-search {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-close {
+    grid-row: 1;
+    grid-column: 3;
+    width: 38px;
+    height: 38px;
   }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-add,
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-search {
-    height: 36px;
+    height: 38px;
+    margin: 0;
   }
 
-  /* The list's own scrolling area: the rest of the sheet. */
+  /* 2. Filters and the week's progress, side by side, the same height as the row above. */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-filters {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    margin: 8px 0 0;
+    padding: 0 12px;
+    border-radius: 10px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-filters[data-collapsed] .ss-filters-toggle {
+    height: 36px;
+    margin: 0;
+  }
+  /* With no week to show (looking ahead at everything), the filters take the whole row. */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions:not(:has(.ss-window)) .ss-filters {
+    grid-column: 1 / -1;
+  }
+  /* While the filters are open, the whole sheet scrolls, so every choice can be reached. */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions:has(.ss-filters:not([data-collapsed])) {
+    grid-template-rows: auto auto auto minmax(160px, 1fr);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Opened, the filters take the whole row, and the week moves under them. */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-filters:not([data-collapsed]) {
+    grid-column: 1 / -1;
+    padding: 10px 12px 12px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-filters:not([data-collapsed]) + .ss-window {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin: 8px 0 0;
+    padding: 0 10px;
+    border-radius: 10px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window-head span,
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window p em,
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window-word {
+    display: none;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window-head strong {
+    font-size: 12.5px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window-bar {
+    flex: 1;
+    min-width: 24px;
+    height: 6px;
+    margin: 0;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window p {
+    flex: none;
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* 3. The list's own scrolling area: the rest of the sheet. */
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-scroll-wrap {
     position: relative;
     display: block;
-    flex: 1 1 auto;
+    grid-row: 4;
+    grid-column: 1 / -1;
     min-height: 0;
     margin: 0 -12px;
   }
@@ -5791,47 +5867,38 @@ section.ss-due-page {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
   }
-  /* A fade at the edge that has more, so the list plainly goes on. */
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-below] .ss-planner-scroll {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-above] .ss-planner-scroll {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px);
-    mask-image: linear-gradient(to bottom, transparent, #000 22px);
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-above][data-more-below] .ss-planner-scroll {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 56px), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 56px), transparent);
-  }
-  /* The list first, then the filters and the week, a scroll away. */
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-scroll > * {
     flex: none;
   }
+  /* A fade at the edge that has more, so the list plainly goes on. */
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-below] .ss-planner-scroll {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 52px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 52px), transparent);
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-above] .ss-planner-scroll {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20px);
+    mask-image: linear-gradient(to bottom, transparent, #000 20px);
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) [data-more-above][data-more-below] .ss-planner-scroll {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20px, #000 calc(100% - 52px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 20px, #000 calc(100% - 52px), transparent);
+  }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-queue-label {
-    order: 1;
     margin: 10px 2px 6px;
   }
   /* How many there are, so it's clear the list goes on past the screen. */
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-queue-label > span:last-child {
     display: inline;
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-task-stack {
-    order: 2;
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-view-all {
-    order: 3;
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-filters {
-    order: 4;
-    margin-top: 10px;
-  }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window {
-    order: 5;
-  }
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-mini-task {
     margin-bottom: 8px;
     padding: 9px 12px 9px 15px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-overdue {
+    margin-bottom: 8px;
+  }
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-overdue-label {
+    margin-top: 4px;
   }
   /* "More below": a small pill over the fade, tapping it scrolls down a screenful. */
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-more {
@@ -5857,19 +5924,86 @@ section.ss-due-page {
     color: var(--ss-accent);
   }
 }
-/* The smallest phones (iPhone SE): a little tighter, so more of the list shows. */
+/* The smallest phones (iPhone SE): a little tighter. */
 @media (max-width: 360px) {
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) {
-    grid-template-rows: min(340px, 64%) minmax(0, 1fr);
+    grid-template-rows: min(256px, 54%) minmax(0, 1fr);
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-aside-head h1 {
-    font-size: 16px;
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-suggestions {
+    column-gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
-  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-close {
-    width: 32px;
-    height: 32px;
+  .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-window-head {
+    display: none;
+  }
+  .ss-suggested-place {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+  .ss-mini-task[data-suggested] {
+    column-gap: 6px;
   }
 }
+
+/*
+ * The suggested task: what to work on next, leading the planner's list across
+ * the top of a phone (PlannerPanel). Marked so it can't be mistaken for the
+ * rest: the brand-blue tint and edge, "Suggested next" with the sparkle over
+ * its name, and its free time as a blue button ("At 5:15 PM") that puts it
+ * there in one tap. It can still be dragged like any card.
+ */
+.ss-suggested-eyebrow {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+  color: var(--ss-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+/* Its button beside its name, even where the other cards are a single column. */
+.ss-mini-task[data-suggested] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 14px;
+  border: 1.5px solid color-mix(in oklab, var(--ss-accent) 55%, var(--ss-line));
+  background: var(--ss-accent-tint);
+  box-shadow: 0 6px 16px -10px color-mix(in oklab, var(--ss-accent) 60%, transparent);
+}
+:root[data-theme="dark"] .ss-mini-task[data-suggested] {
+  background: color-mix(in oklab, var(--ss-accent) 14%, var(--ss-surface));
+}
+.ss-mini-task[data-suggested]::before {
+  display: none;
+}
+.ss-mini-task[data-suggested]:hover {
+  border-color: var(--ss-accent);
+}
+.ss-suggested-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ss-on-brand);
+  background: var(--ss-brand);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ss-suggested-place:hover {
+  background: var(--ss-brand-hover);
+}
+.ss-mini-task[data-suggested][data-picked] {
+  border-style: dashed;
+}
+
 /* Gently nudges once as the sheet opens, to show the list moves. */
 @media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
   .ss-calendar-page[data-planner="top"]:not(.ss-panel-closed) .ss-planner-more svg {
@@ -6042,24 +6176,30 @@ section.ss-due-page {
     width: 22px;
     height: 22px;
   }
+  /*
+   * The tab you're on: its icon and name in blue, the icon a touch bolder, and a
+   * short blue bar along the top edge of the bar above it. The others stay grey.
+   */
   .ss-nav button[aria-current="page"] {
     color: var(--ss-accent);
+    font-weight: 750;
   }
-  /* The tab you're on: a soft pill behind its icon, instead of the line under it. */
+  .ss-nav button[aria-current="page"] svg {
+    stroke-width: 2.4;
+  }
   .ss-nav button[aria-current="page"]::after {
     left: 50%;
     right: auto;
-    top: 7px;
+    top: -1px;
     bottom: auto;
-    width: 52px;
-    height: 28px;
-    border-radius: 14px;
+    width: 36px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
     translate: -50% 0;
-    background: var(--ss-accent-soft, color-mix(in oklab, var(--ss-accent) 13%, transparent));
-    z-index: -1;
+    background: var(--ss-accent);
   }
-  .ss-nav button {
-    isolation: isolate;
+  .ss-nav button:not([aria-current="page"]):active {
+    color: var(--ss-ink);
   }
   .ss-month-grid {
     grid-auto-rows: minmax(66px, 1fr);

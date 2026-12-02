@@ -81,7 +81,7 @@ export function DueDatesPage() {
       ? format(cursor, "EEEE, MMMM d")
       : mode === "week"
         ? `${format(range.from, "MMM d")} – ${format(addDays(range.to, -1), isSameMonth(range.from, addDays(range.to, -1)) ? "d" : "MMM d")}`
-        : format(cursor, "MMMM yyyy");
+        : format(cursor, "MMMM");
 
   return (
     <section className="ss-due-page fade-in">
@@ -90,7 +90,7 @@ export function DueDatesPage() {
 
       <div className="ss-due-toolbar">
         <div className="ss-due-title">
-          <span>{mode === "month" ? "MONTH" : format(cursor, "MMMM yyyy").toUpperCase()}</span>
+          <span>{mode === "month" ? "MONTH" : format(cursor, "MMMM").toUpperCase()}</span>
           <h2>{title}</h2>
         </div>
         <div className="ss-controls">

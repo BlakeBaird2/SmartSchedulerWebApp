@@ -11,7 +11,6 @@ import {
   format,
   isSameDay,
   isSameMonth,
-  isSameYear,
   isToday,
   startOfDay,
   startOfMonth,
@@ -123,14 +122,14 @@ export function CalendarView() {
   // Phones: swiping turns to the next or previous days, as many as are showing (as in Google Calendar's app).
   const swipe = (n: number) => setCalCursor(addDays(calCursor, n));
 
-  // Phones: just the month, as Google Calendar's app does (the year too, outside this one),
-  // and its short name ("Nov") beside the open planner or on the narrowest phones. The dates
-  // already show along the top.
+  // Phones: just the month (never the year), as Google Calendar's app does, and its short
+  // name ("Nov") beside the open planner or on the narrowest phones. The dates already
+  // show along the top.
   const month = tiny || beside ? "MMM" : "MMMM";
-  const monthOnly = format(days[0], isSameYear(days[0], today) ? month : `${month} yyyy`);
+  const monthOnly = format(days[0], month);
   const fullTitle =
     calMode === "month"
-      ? format(calCursor, "MMMM yyyy")
+      ? format(calCursor, "MMMM")
       : calMode === "day"
         ? format(calCursor, "EEE, MMMM d")
         : phone
