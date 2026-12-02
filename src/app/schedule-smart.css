@@ -4637,17 +4637,121 @@ section.ss-due-page {
  * narrow column; below that they stack.
  */
 .ss-suggest-page {
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 28px 40px 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  column-gap: 28px;
+  column-gap: 32px;
   align-items: start;
 }
-/* Everything but the answer and the list runs the full width. */
-.ss-suggest-page > :not(.ss-suggest-now, .ss-suggest-empty, .ss-suggest-list) {
+/* Everything but the two columns runs the full width. */
+.ss-suggest-page > :not(.ss-suggest-col, .ss-suggest-list) {
   grid-column: 1 / -1;
+}
+/* The left column: the answer, then the week at a glance under it. */
+.ss-suggest-col {
+  min-width: 0;
+}
+
+/*
+ * "Your week": how much of this week's work is planned (a bar), then the next
+ * few free times, each opening the free-time sheet to put a task there.
+ */
+.ss-suggest-glance {
+  margin-top: 22px;
+}
+.ss-glance-card {
+  padding: 16px 18px 10px;
+  border: 1px solid var(--ss-line);
+  border-radius: 16px;
+  background: var(--ss-surface);
+  box-shadow: 0 1px 2px rgba(30, 30, 27, 0.05);
+}
+.ss-glance-progress {
+  --fill: var(--ss-accent);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ss-line-soft, var(--ss-line));
+}
+.ss-glance-progress[data-complete] {
+  --fill: var(--ss-success, #16a34a);
+}
+.ss-glance-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ss-glance-progress-head strong {
+  color: var(--ss-ink);
+  font: 700 15px "Manrope Variable", "Manrope", sans-serif;
+  letter-spacing: -0.01em;
+}
+.ss-glance-progress-head span {
+  color: var(--ss-faint);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ss-glance-bar {
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ss-chip);
+}
+.ss-glance-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fill);
+  transition: width 0.4s ease;
+}
+.ss-glance-sub {
+  margin: 14px 0 4px;
+  color: var(--ss-faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ss-glance-free {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.ss-glance-free button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ss-ink);
+  font-size: 14px;
+  text-align: left;
+}
+.ss-glance-free button:hover {
+  background: var(--ss-chip);
+}
+.ss-glance-day {
+  font-weight: 650;
+}
+.ss-glance-time {
+  color: var(--ss-text-3, var(--ss-muted));
+  font-variant-numeric: tabular-nums;
+}
+.ss-glance-len {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ss-accent-soft);
+  color: var(--ss-accent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 /* The heading, with when the next free time is on the right. */
 .ss-suggest-head {
@@ -4966,11 +5070,27 @@ section.ss-due-page {
   color: var(--ss-brand-hover);
 }
 
-/* Narrower screens: the answer and the list stack. */
+/* Narrower screens: the answer, the list, then the week, stacked. */
 @media (max-width: 1023px) {
   .ss-suggest-page {
     max-width: 680px;
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ss-suggest-col {
+    display: contents;
+  }
+  .ss-suggest-now,
+  .ss-suggest-empty {
+    order: 1;
+  }
+  .ss-suggest-list {
+    order: 2;
+  }
+  .ss-suggest-glance {
+    order: 3;
+  }
+  .ss-suggest-foot {
+    order: 4;
   }
 }
 

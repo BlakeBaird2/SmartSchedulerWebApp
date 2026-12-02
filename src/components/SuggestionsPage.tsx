@@ -6,9 +6,11 @@
  * themselves — the page only ranks and explains.
  */
 import { useMemo, useState } from "react";
-import { format, isSameDay } from "date-fns";
-import { nextUpReason, pickNextUp, pickSuggestions, slotWhen, type NextUp } from "@/lib/nextUp";
-import { todoList } from "@/lib/todos";
+import { addDays, format, isSameDay, isTomorrow } from "date-fns";
+import { nextUpReason, openSlots, pickNextUp, pickSuggestions, slotWhen, type NextUp, type Slot } from "@/lib/nextUp";
+import { lookAheadEnd, todoList, windowProgress } from "@/lib/todos";
+import { clockRange, duration } from "@/lib/ui";
+import type { Gap } from "@/lib/planner";
 import type { Task } from "@/lib/types";
 import { readFirstAha, writeFirstAha, type FirstAha } from "./store";
 import { useApp } from "./context";
@@ -39,8 +41,8 @@ export function SuggestionsPage() {
   const gaps = useMemo(() => plan.days.flatMap((d) => d.gaps), [plan.days]);
   const next = useMemo(() => pickNextUp(todos, gaps, now), [todos, gaps, now]);
   const more = useMemo(() => {
-    const all = pickSuggestions(todos, gaps, now, 7);
-    return next ? all.filter((s) => s.task.id !== next.task.id).slice(0, 6) : all.slice(0, 6);
+    const all = pickSuggestions(todos, gaps, now, 8);
+    return next ? all.filter((s) => s.task.id !== next.task.id).slice(0, 7) : all.slice(0, 7);
   }, [todos, gaps, now, next]);
 
   const [aha, setAha] = useState<FirstAha>(() => readFirstAha());
@@ -111,6 +113,8 @@ export function SuggestionsPage() {
         </aside>
       ) : null}
 
+      {/* The left column on a computer: the answer, then the week at a glance. */}
+      <div className="ss-suggest-col">
       {next ? (
         <section className="ss-suggest-now" aria-labelledby="suggest-now-title">
           <h2 className="ss-suggest-label" id="suggest-now-title">
@@ -161,6 +165,8 @@ export function SuggestionsPage() {
           </button>
         </section>
       )}
+      <WeekGlance gaps={gaps} />
+      </div>
 
       {more.length > 0 ? (
         <section className="ss-suggest-list" aria-labelledby="suggest-more-title">
@@ -211,5 +217,89 @@ export function SuggestionsPage() {
         </button>
       </p>
     </div>
+  );
+}
+
+/** Free times worth showing: at least this long. */
+const MIN_FREE_MINUTES = 20;
+
+/** "Today", "Tomorrow", or the weekday. */
+function dayWord(d: Date, now: Date): string {
+  if (isSameDay(d, now)) return "Today";
+  if (isTomorrow(d)) return "Tomorrow";
+  return format(d, "EEEE");
+}
+
+/**
+ * Beside the answer: the week at a glance. How much of what's due this week is
+ * planned, as a bar, and the next few free times, each of which opens a picker
+ * to put a task there (the calendar's own free-time sheet).
+ */
+function WeekGlance({ gaps }: { gaps: Gap[] }) {
+  const { model, ws, now, select } = useApp();
+  const dayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const until = useMemo(() => lookAheadEnd("week", new Date(dayMs)), [dayMs]);
+  const progress = useMemo(
+    () =>
+      until
+        ? windowProgress({
+            tasks: model.tasks,
+            blocks: ws.blocks,
+            now,
+            scope: "all",
+            sort: "due",
+            classOrder: [],
+            policy: ws.unfinished,
+            answers: ws.unfinishedAnswers,
+            until,
+          })
+        : null,
+    [model.tasks, ws.blocks, ws.unfinished, ws.unfinishedAnswers, now, until],
+  );
+  const free: Slot[] = useMemo(() => openSlots(gaps, now).filter((s) => s.minutes >= MIN_FREE_MINUTES).slice(0, 4), [gaps, now]);
+  const total = progress ? progress.left + progress.planned : 0;
+  const share = total ? progress!.planned / total : 0;
+  const lastDay = until ? addDays(until, -1) : null;
+
+  return (
+    <section className="ss-suggest-glance" aria-labelledby="suggest-glance-title">
+      <h2 className="ss-suggest-label" id="suggest-glance-title">
+        Your week
+      </h2>
+      <div className="ss-glance-card">
+        {progress && lastDay ? (
+          <div className="ss-glance-progress" data-complete={(total > 0 && progress.left === 0) || undefined}>
+            <div className="ss-glance-progress-head">
+              <strong>
+                {total === 0 ? "Nothing due this week" : progress.left === 0 ? `All ${total} planned` : `${progress.planned} of ${total} planned`}
+              </strong>
+              <span>through {format(lastDay, "EEE, MMM d")}</span>
+            </div>
+            <div className="ss-glance-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={progress.planned} aria-label={`${progress.planned} of ${total} planned this week`}>
+              <i style={{ width: `${Math.round(share * 100)}%` }} />
+            </div>
+          </div>
+        ) : null}
+        {free.length ? (
+          <>
+            <p className="ss-glance-sub">Free time coming up</p>
+            <ul className="ss-glance-free">
+              {free.map((s, i) => (
+                <li key={s.start.getTime()}>
+                  <button type="button" onClick={() => select({ kind: "slot", startMs: s.start.getTime(), minutes: Math.min(s.minutes, 120) })} title="Put a task here">
+                    {/* The day once, at its first free time. */}
+                    <span className="ss-glance-day">{i > 0 && isSameDay(free[i - 1].start, s.start) ? "" : dayWord(s.start, now)}</span>
+                    <span className="ss-glance-time">{clockRange(s.start, s.end)}</span>
+                    <span className="ss-glance-len">{duration(s.minutes)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="ss-glance-sub">No free time left this week.</p>
+        )}
+      </div>
+    </section>
   );
 }
