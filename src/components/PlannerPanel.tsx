@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { addDays, format, isSameDay } from "date-fns";
+import { addDays, format, isSameDay, isTomorrow } from "date-fns";
 import { nextUpReason, pickNextUp, slotWhen, type NextUp } from "@/lib/nextUp";
 import { DEFAULT_LOOK_AHEAD, LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
 import type { Task } from "@/lib/types";
-import { dueLabel, plural } from "@/lib/ui";
+import { clock, dueLabel, plural } from "@/lib/ui";
 import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
 import { SlidersHorizontal, Undo2 } from "lucide-react";
@@ -488,18 +488,7 @@ function NextUpCard({ next }: { next: NextUp | null }) {
         {task.title}
       </button>
       <p>{reason}</p>
-      {slot && when ? (
-        <button
-          type="button"
-          className="ss-next-up-place"
-          onClick={() => scheduleTask(task, slot.start)}
-          data-smart-event="next_up_placed"
-          aria-label={`Put ${task.title} on the calendar at ${when}`}
-        >
-          {/* "At 2 PM" today; "9 AM tomorrow", "Mon 9 AM" later. */}
-          <SsIcon name="calendar" size={14} /> {isSameDay(slot.start, now) ? `At ${when}` : when}
-        </button>
-      ) : null}
+      {slot && when ? <PlaceStub className="ss-next-up-place" start={slot.start} label={`Put ${task.title} on the calendar at ${when}`} onPlace={() => scheduleTask(task, slot.start)} /> : null}
     </section>
   );
 }
@@ -638,18 +627,7 @@ function PlannerTask({ task, suggested }: { task: Task; suggested?: NextUp }) {
         </p>
       </div>
       {suggested && slot && when ? (
-        <button
-          type="button"
-          className="ss-suggested-place"
-          onClick={(e) => {
-            e.stopPropagation();
-            scheduleTask(task, slot.start);
-          }}
-          data-smart-event="next_up_placed"
-          aria-label={`Put ${task.title} on the calendar at ${when}`}
-        >
-          <SsIcon name="calendar" size={13} /> {isSameDay(slot.start, now) ? `At ${when}` : when}
-        </button>
+        <PlaceStub className="ss-suggested-place" start={slot.start} label={`Put ${task.title} on the calendar at ${when}`} onPlace={() => scheduleTask(task, slot.start)} />
       ) : (
       <button
         className="ss-minutes"
@@ -683,5 +661,33 @@ function PlannerTask({ task, suggested }: { task: Task; suggested?: NextUp }) {
         </div>
       ) : null}
     </article>
+  );
+}
+
+/**
+ * The suggested task's free time, as the card's own right-hand edge (like a
+ * ticket stub) rather than a button floating on it: a calendar icon, the time,
+ * and the day, in brand blue, the card's full height. Tapping it puts the task
+ * there. On the half-width planner it becomes the card's footer instead (CSS).
+ */
+function PlaceStub({ start, label, onPlace, className }: { start: Date; label: string; onPlace: () => void; className: string }) {
+  const { now } = useApp();
+  const day = isSameDay(start, now) ? "Today" : isTomorrow(start) ? "Tomorrow" : format(start, "EEE");
+  return (
+    <button
+      type="button"
+      className={`ss-place-stub ${className}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onPlace();
+      }}
+      data-smart-event="next_up_placed"
+      aria-label={label}
+      title="Put it on your calendar"
+    >
+      <SsIcon name="calendar" size={15} />
+      <strong>{clock(start)}</strong>
+      <span>{day}</span>
+    </button>
   );
 }
