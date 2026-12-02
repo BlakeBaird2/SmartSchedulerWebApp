@@ -177,7 +177,6 @@ export function TasksPage() {
 
   const groups = groupRows(open, view, now);
 
-  const plannedCount = rows.filter((r) => r.block && !r.task.done).length;
   const unplannedCount = rows.filter((r) => !r.block && !r.task.done).length;
   const addList = () => {
     const id = `l${Date.now().toString(36)}`;
@@ -246,14 +245,13 @@ export function TasksPage() {
         <div className="ss-island-seg" role="group" aria-label="Show">
           {(
             [
-              ["planned", "Planned", plannedCount],
-              ["unplanned", "Not planned", unplannedCount],
-              ["all", "Everything", null],
+              ["planned", "Planned"],
+              ["unplanned", "Not planned"],
+              ["all", "Everything"],
             ] as const
-          ).map(([id, label, n]) => (
+          ).map(([id, label]) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
               {label}
-              {n ? <span className="ss-island-count">{n}</span> : null}
             </button>
           ))}
         </div>
