@@ -6,11 +6,9 @@
  * themselves — the page only ranks and explains.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { addDays, format, isSameDay, isTomorrow } from "date-fns";
-import { nextUpReason, openSlots, pickNextUp, pickSuggestions, slotWhen, type NextUp, type Slot } from "@/lib/nextUp";
+import { addDays, format, isSameDay, startOfWeek } from "date-fns";
+import { nextUpReason, pickNextUp, pickSuggestions, slotWhen, type NextUp } from "@/lib/nextUp";
 import { lookAheadEnd, todoList, windowProgress } from "@/lib/todos";
-import { clockRange, duration } from "@/lib/ui";
-import type { Gap } from "@/lib/planner";
 import type { Task } from "@/lib/types";
 import { readFirstAha, writeFirstAha, type FirstAha } from "./store";
 import { useApp } from "./context";
@@ -210,7 +208,7 @@ export function SuggestionsPage() {
           </button>
         </section>
       )}
-      <WeekGlance gaps={gaps} />
+      <WeekGlance />
       </div>
 
       {more.length > 0 ? (
@@ -265,23 +263,14 @@ export function SuggestionsPage() {
   );
 }
 
-/** Free times worth showing: at least this long. */
-const MIN_FREE_MINUTES = 20;
-
-/** "Today", "Tomorrow", or the weekday. */
-function dayWord(d: Date, now: Date): string {
-  if (isSameDay(d, now)) return "Today";
-  if (isTomorrow(d)) return "Tomorrow";
-  return format(d, "EEEE");
-}
-
 /**
  * Beside the answer: the week at a glance. How much of what's due this week is
- * planned, as a bar, and the next few free times, each of which opens a picker
- * to put a task there (the calendar's own free-time sheet).
+ * planned, as a bar, then Sunday to Saturday, each day with how many tasks are
+ * planned on it as a small bar of its own (today marked, past days quiet).
+ * Tapping a day opens it on the calendar.
  */
-function WeekGlance({ gaps }: { gaps: Gap[] }) {
-  const { model, ws, now, select } = useApp();
+function WeekGlance() {
+  const { model, ws, now, setView, setCalMode, setCalCursor } = useApp();
   const dayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const until = useMemo(() => lookAheadEnd("week", new Date(dayMs)), [dayMs]);
   const progress = useMemo(
@@ -301,10 +290,28 @@ function WeekGlance({ gaps }: { gaps: Gap[] }) {
         : null,
     [model.tasks, ws.blocks, ws.unfinished, ws.unfinishedAnswers, now, until],
   );
-  const free: Slot[] = useMemo(() => openSlots(gaps, now).filter((s) => s.minutes >= MIN_FREE_MINUTES).slice(0, 4), [gaps, now]);
   const total = progress ? progress.left + progress.planned : 0;
   const share = total ? progress!.planned / total : 0;
   const lastDay = until ? addDays(until, -1) : null;
+
+  // Sunday to Saturday of this week, with how many tasks are planned on each.
+  const days = useMemo(() => {
+    const first = startOfWeek(new Date(dayMs), { weekStartsOn: 0 });
+    const week = Array.from({ length: 7 }, (_, i) => addDays(first, i));
+    const counts = week.map((d) => {
+      const from = d.getTime();
+      const to = addDays(d, 1).getTime();
+      return ws.blocks.filter((b) => b.taskId && Date.parse(b.start) >= from && Date.parse(b.start) < to).length;
+    });
+    return week.map((d, i) => ({ day: d, count: counts[i] }));
+  }, [ws.blocks, dayMs]);
+  // Bars are measured against the busiest day, and never less than four, so one task doesn't fill a bar.
+  const most = Math.max(4, ...days.map((d) => d.count));
+  const openDay = (d: Date) => {
+    setCalCursor(d);
+    setCalMode("day");
+    setView("calendar");
+  };
 
   return (
     <section className="ss-suggest-glance" aria-labelledby="suggest-glance-title">
@@ -325,25 +332,33 @@ function WeekGlance({ gaps }: { gaps: Gap[] }) {
             </div>
           </div>
         ) : null}
-        {free.length ? (
-          <>
-            <p className="ss-glance-sub">Free time coming up</p>
-            <ul className="ss-glance-free">
-              {free.map((s, i) => (
-                <li key={s.start.getTime()}>
-                  <button type="button" onClick={() => select({ kind: "slot", startMs: s.start.getTime(), minutes: Math.min(s.minutes, 120) })} title="Put a task here">
-                    {/* The day once, at its first free time. */}
-                    <span className="ss-glance-day">{i > 0 && isSameDay(free[i - 1].start, s.start) ? "" : dayWord(s.start, now)}</span>
-                    <span className="ss-glance-time">{clockRange(s.start, s.end)}</span>
-                    <span className="ss-glance-len">{duration(s.minutes)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="ss-glance-sub">No free time left this week.</p>
-        )}
+        <p className="ss-glance-sub">Planned each day</p>
+        <ol className="ss-glance-days">
+          {days.map(({ day, count }) => {
+            const today = isSameDay(day, now);
+            const past = !today && day.getTime() < dayMs;
+            return (
+              <li key={day.getTime()}>
+                <button
+                  type="button"
+                  className="ss-glance-day"
+                  data-today={today || undefined}
+                  data-past={past || undefined}
+                  data-empty={count === 0 || undefined}
+                  onClick={() => openDay(day)}
+                  aria-label={`${format(day, "EEEE, MMMM d")}${today ? ", today" : ""}: ${count === 0 ? "nothing" : count === 1 ? "1 task" : `${count} tasks`} planned. Open the day`}
+                >
+                  <span className="ss-glance-count">{count}</span>
+                  <span className="ss-glance-track" aria-hidden>
+                    <i style={{ height: `${count ? Math.max(12, Math.round((count / most) * 100)) : 0}%` }} />
+                  </span>
+                  <span className="ss-glance-dow">{format(day, "EEE")}</span>
+                  <span className="ss-glance-date">{format(day, "d")}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
