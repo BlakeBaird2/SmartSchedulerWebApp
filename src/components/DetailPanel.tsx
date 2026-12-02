@@ -17,6 +17,7 @@ import { useTodos } from "./PlannerPanel";
 import { Button, buttonClass, ClassChip, ColorSwatches, Dialog, SectionLabel, TextButton, TypeChip } from "./ui";
 import { cloudAvailable } from "./cloud";
 import { ClassEditForm } from "./ClassSummary";
+import { ConfirmDelete } from "./Deleting";
 import { AddItemForm, AddKindToggle, type AddKind } from "./AddItem";
 import { ClassTimeForm, useClassTimeActions, valuesFromBlock, valuesFromPattern } from "./ClassTimes";
 import { LengthField, WhenFields } from "./TimeField";
@@ -147,8 +148,9 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 function TaskDetail({ task, onClose }: { task: Task; onClose: () => void }) {
-  const { model, index, now, changes, ws, setEstimate, setTaskMeta, update, setView, setCalCursor, toggleDone, select, completeTask, toast, unschedule, answerUnfinished } = useApp();
+  const { model, index, now, changes, ws, setEstimate, setTaskMeta, update, setView, setCalCursor, toggleDone, select, completeTask, toast, unschedule, answerUnfinished, noteDeleted } = useApp();
   const [picking, setPicking] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [retiming, setRetiming] = useState<string | null>(null);
   const course = task.courseId ? model.courseById.get(task.courseId) : undefined;
   const feed = task.feedId ? model.feedById.get(task.feedId) : undefined;
@@ -371,43 +373,56 @@ function TaskDetail({ task, onClose }: { task: Task; onClose: () => void }) {
           </a>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3 pt-1">
-          {!task.done ? (
-            <TextButton className="text-sm text-muted" onClick={() => select({ kind: "why", id: task.id })}>
-              Why this task?
-            </TextButton>
-          ) : (
-            <span />
-          )}
-          <Button
-            variant="quiet"
-            size="sm"
-            icon={Trash}
-            className="text-danger"
-            title={task.manual ? "Added by you." : `Only hides it here; ${feed?.name ?? "the calendar"} isn't changed. Put it back from Settings → Calendars.`}
-            onClick={() => {
-              // Its time on the calendar goes with it; Undo brings both back.
-              const before = { manualTasks: ws.manualTasks, deletedTasks: ws.deletedTasks, blocks: ws.blocks };
-              const id = task.id.replace(/^manual:/, "");
-              update((w) => ({
-                ...w,
-                blocks: w.blocks.filter((b) => b.taskId !== task.id),
-                ...(task.manual ? { manualTasks: w.manualTasks.filter((m) => m.id !== id) } : { deletedTasks: { ...w.deletedTasks, [task.id]: new Date().toISOString() } }),
-              }));
-              onClose();
-              toast(`Deleted ${task.title}`, { undo: () => update((w) => ({ ...w, ...before })) });
-            }}
-          >
-            Delete
-          </Button>
-        </div>
+        {confirming ? (
+          <ConfirmDelete
+            title={`Delete ${task.title}?`}
+            onCancel={() => setConfirming(false)}
+            choices={[
+              {
+                label: "Delete",
+                onClick: () => {
+                  // Its time on the calendar goes with it. It's kept in Settings → Deleted (Undo brings both back).
+                  const before = { deletedTasks: ws.deletedTasks, blocks: ws.blocks };
+                  update((w) => ({
+                    ...w,
+                    blocks: w.blocks.filter((b) => b.taskId !== task.id),
+                    deletedTasks: { ...w.deletedTasks, [task.id]: new Date().toISOString() },
+                  }));
+                  onClose();
+                  toast(`Deleted ${task.title}`, { undo: () => update((w) => ({ ...w, ...before })) });
+                  noteDeleted();
+                },
+              },
+            ]}
+          />
+        ) : (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            {!task.done ? (
+              <TextButton className="text-sm text-muted" onClick={() => select({ kind: "why", id: task.id })}>
+                Why this task?
+              </TextButton>
+            ) : (
+              <span />
+            )}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon={Trash}
+              className="text-danger"
+              title={task.manual ? "Added by you." : `Only hides it here; ${feed?.name ?? "the calendar"} isn't changed. Put it back from Settings → Calendars.`}
+              onClick={() => setConfirming(true)}
+            >
+              Delete
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );
 }
 
 function EventDetail({ event, onClose }: { event: CalEvent; onClose: () => void }) {
-  const { model, ws, now, setView, update, openClassTimes, resetEventTime, retimeEvent, toast, setSettingsPanel } = useApp();
+  const { model, ws, now, setView, update, openClassTimes, resetEventTime, retimeEvent, toast, setSettingsPanel, noteDeleted } = useApp();
   const course = event.courseId ? model.courseById.get(event.courseId) : undefined;
   const feed = event.feedId ? model.feedById.get(event.feedId) : undefined;
   const start = new Date(event.start);
@@ -453,6 +468,7 @@ function EventDetail({ event, onClose }: { event: CalEvent; onClose: () => void 
     toast(scope === "all" && many ? `Deleted every ${event.title}` : `Deleted ${event.title} on ${format(start, "EEE, MMM d")}`, {
       undo: () => update((w) => ({ ...w, ...before })),
     });
+    noteDeleted();
   };
 
   return (
@@ -584,21 +600,21 @@ function EventDetail({ event, onClose }: { event: CalEvent; onClose: () => void 
           </a>
         ) : null}
         {askingDelete ? (
-          <div className="rounded-xl border border-line p-3 space-y-2" role="group" aria-label={`Delete ${event.title}`}>
-            <div className="text-sm font-semibold">Delete which?</div>
-            <Button variant="danger" block data-autofocus onClick={() => remove("one")}>
-              Just this one, {format(start, "EEE, MMM d")}
-            </Button>
-            <Button variant="danger" block onClick={() => remove("all")}>
-              Every one of them
-            </Button>
-            <Button block onClick={() => setAskingDelete(false)}>
-              Keep it
-            </Button>
-          </div>
+          <ConfirmDelete
+            title={many ? `Delete ${event.title}? It repeats.` : `Delete ${event.title}?`}
+            onCancel={() => setAskingDelete(false)}
+            choices={
+              many
+                ? [
+                    { label: `Just this one, ${format(start, "EEE, MMM d")}`, onClick: () => remove("one") },
+                    { label: "Every one of them", onClick: () => remove("all") },
+                  ]
+                : [{ label: "Delete", onClick: () => remove("one") }]
+            }
+          />
         ) : (
           <div>
-            <Button variant="danger" block icon={Trash} onClick={() => (many ? setAskingDelete(true) : remove("one"))}>
+            <Button variant="danger" block icon={Trash} onClick={() => setAskingDelete(true)}>
               Delete event
             </Button>
             <p className="mt-1.5 text-xs text-muted">
@@ -802,9 +818,10 @@ function SlotDetail({ startMs, minutes, onClose }: { startMs: number; minutes: n
  * delete it. Drag it on the calendar to move it or change its length.
  */
 function BlockDetail({ blockId, onClose }: { blockId: string; onClose: () => void }) {
-  const { ws, update, toast, retimeScheduled } = useApp();
+  const { ws, update, toast, retimeScheduled, noteDeleted } = useApp();
   const block = ws.blocks.find((b) => b.id === blockId);
   const [title, setTitle] = useState(block?.title ?? "");
+  const [confirming, setConfirming] = useState(false);
   if (!block) return null;
   const start = new Date(block.start);
   const end = new Date(block.end);
@@ -854,18 +871,30 @@ function BlockDetail({ blockId, onClose }: { blockId: string; onClose: () => voi
           <Label>Colour</Label>
           <ColorSwatches colors={EVENT_COLORS} value={block.color} onChange={(hex) => change({ color: hex })} label={`Colour for ${block.title}`} />
         </div>
-        <Button
-          variant="danger"
-          block
-          icon={Trash}
-          onClick={() => {
-            update((w) => ({ ...w, blocks: w.blocks.filter((b) => b.id !== blockId) }));
-            onClose();
-            toast(`Deleted ${block.title}`, { undo: () => update((w) => ({ ...w, blocks: [...w.blocks, block] })) });
-          }}
-        >
-          Delete event
-        </Button>
+        {confirming ? (
+          <ConfirmDelete
+            title={`Delete ${block.title || "this event"}?`}
+            onCancel={() => setConfirming(false)}
+            choices={[
+              {
+                label: "Delete",
+                onClick: () => {
+                  // Kept in Settings → Deleted, so it can be put back later; Undo brings it straight back.
+                  update((w) => ({ ...w, blocks: w.blocks.filter((b) => b.id !== blockId), deletedBlocks: [...w.deletedBlocks.filter((b) => b.id !== blockId), block] }));
+                  onClose();
+                  toast(`Deleted ${block.title}`, {
+                    undo: () => update((w) => ({ ...w, blocks: [...w.blocks, block], deletedBlocks: w.deletedBlocks.filter((b) => b.id !== blockId) })),
+                  });
+                  noteDeleted();
+                },
+              },
+            ]}
+          />
+        ) : (
+          <Button variant="danger" block icon={Trash} onClick={() => setConfirming(true)}>
+            Delete event
+          </Button>
+        )}
       </div>
     </>
   );
