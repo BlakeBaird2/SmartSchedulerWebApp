@@ -209,13 +209,18 @@ function CalendarsPanel() {
   );
 }
 
-/** What the student deleted (upcoming events, whole series, and work), each with a way to put it back. Hidden when there's nothing. */
+/**
+ * What the student deleted (upcoming events, whole series, events they made, and
+ * work), each with a way to put it back. Hidden when there's nothing. The first
+ * delete points here (Deleting.tsx).
+ */
 function DeletedItems() {
-  const { model, now, update } = useApp();
+  const { model, ws, now, update } = useApp();
   const today = startOfDay(now).getTime();
   const events = model.deleted.events.filter((d) => d.all || Date.parse(d.event.end) >= today);
+  const own = [...ws.deletedBlocks].reverse();
   const tasks = model.deleted.tasks;
-  if (events.length === 0 && tasks.length === 0) return null;
+  if (events.length === 0 && own.length === 0 && tasks.length === 0) return null;
   const without = (rec: Record<string, string>, key: string) => {
     const next = { ...rec };
     delete next[key];
@@ -233,8 +238,9 @@ function DeletedItems() {
     </li>
   );
   return (
-    <Section title="Deleted" hint="Events and work you deleted in Schedule Smart. Their calendars still have them.">
-      <ul className="divide-y divide-line">
+    <div id="deleted-items" className="scroll-mt-4">
+      <Section title="Deleted" hint="Everything you deleted in Schedule Smart. Put anything back with one tap. (Calendars you added still have their own events.)">
+        <ul className="divide-y divide-line">
         {events.map(({ event: e, key, all }) =>
           row(
             key,
@@ -243,13 +249,23 @@ function DeletedItems() {
             () => update((w) => ({ ...w, deletedEvents: without(w.deletedEvents, key) })),
           ),
         )}
+        {own.map((b) =>
+          row(`block:${b.id}`, b.title || "Event", `${format(new Date(b.start), "EEE, MMM d")}, ${clockRange(new Date(b.start), new Date(b.end))}`, () =>
+            update((w) => ({
+              ...w,
+              deletedBlocks: w.deletedBlocks.filter((x) => x.id !== b.id),
+              blocks: [...w.blocks.filter((x) => x.id !== b.id), { ...b, updatedAt: new Date().toISOString() }],
+            })),
+          ),
+        )}
         {tasks.map((t) =>
           row(t.id, t.title, t.dueAt ? `due ${format(new Date(t.dueAt), "EEE, MMM d")}` : "task", () =>
             update((w) => ({ ...w, deletedTasks: without(w.deletedTasks, t.id) })),
           ),
         )}
-      </ul>
-    </Section>
+        </ul>
+      </Section>
+    </div>
   );
 }
 

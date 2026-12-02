@@ -29,6 +29,7 @@ export function defaultWorkspace(): Workspace {
     eventMoves: {},
     deletedEvents: {},
     deletedTasks: {},
+    deletedBlocks: [],
     colors: defaultColorPrefs(),
     taskMeta: {},
     unfinished: "ask",
@@ -116,6 +117,8 @@ function sanitizeManual(raw: unknown): ManualTask | null {
 
 /** The most set-aside time kept, newest first, so stored data and setup links stay small. */
 export const MAX_BLOCKS = 1000;
+/** Deleted events kept to put back: the most recent ones. */
+export const MAX_DELETED_BLOCKS = 100;
 const ISO_OK = (v: unknown): v is string => typeof v === "string" && Number.isFinite(Date.parse(v));
 
 function sanitizeBlock(raw: unknown): ScheduledBlock | null {
@@ -265,6 +268,10 @@ export function sanitizeWorkspace(raw: unknown): Workspace {
     eventMoves: sanitizeEventMoves(raw.eventMoves),
     deletedEvents: sanitizeDeletedEvents(raw.deletedEvents),
     deletedTasks: sanitizeDeletedTasks(raw.deletedTasks),
+    deletedBlocks: (Array.isArray(raw.deletedBlocks) ? raw.deletedBlocks : [])
+      .map(sanitizeBlock)
+      .filter((b): b is ScheduledBlock => b !== null)
+      .slice(-MAX_DELETED_BLOCKS),
     colors: sanitizeColorPrefs(raw.colors),
     taskMeta: sanitizeTaskMeta(raw.taskMeta),
     unfinished: UNFINISHED_POLICIES.includes(raw.unfinished as UnfinishedPolicy) ? (raw.unfinished as UnfinishedPolicy) : "ask",

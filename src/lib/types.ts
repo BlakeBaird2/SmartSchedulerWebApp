@@ -250,8 +250,10 @@ export interface Workspace {
   eventMoves: EventMoves;
   /** Events the student deleted: single ones, or every one of a series (see deleted.ts). */
   deletedEvents: DeletedEvents;
-  /** Work from calendars the student deleted, by task id (see deleted.ts). */
+  /** Work the student deleted, from calendars or added by hand, by task id (see deleted.ts). */
   deletedTasks: DeletedTasks;
+  /** Events the student made and then deleted, kept so they can be put back (Settings → Calendars → Deleted). */
+  deletedBlocks: ScheduledBlock[];
   /** The colour theme, a theme of their own, and colours for single calendars (see themes.ts). */
   colors: ColorPrefs;
   /** taskId -> the priority the student set. */

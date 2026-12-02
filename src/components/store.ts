@@ -52,6 +52,8 @@ export const KEYS = {
   signInAsk: "prio:signin-ask",
   /** The email an email sign-in link was just sent to, so opening the link on this device finishes without asking again. */
   signInEmail: "prio:signin-email",
+  /** When the "deleted, not gone for good" pop-up was shown, after the first thing deleted (Deleting.tsx). */
+  deletedTip: "prio:deleted-tip",
   /** How tall an hour is on the calendar, after pinching it (pinchZoom.ts). This device only. */
   calZoom: "prio:cal-zoom",
 } as const;

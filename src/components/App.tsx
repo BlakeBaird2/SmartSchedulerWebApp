@@ -26,6 +26,7 @@ import { HelpView } from "./HelpView";
 import { DetailPanel } from "./DetailPanel";
 import { AddTaskDialog } from "./AddTaskDialog";
 import { FeedbackDialog } from "./FeedbackDialog";
+import { DeletedTip } from "./Deleting";
 import { withEventAt } from "@/lib/eventMoves";
 import { themeVars } from "@/lib/themes";
 import { isDateOnlyCorrection } from "@/lib/corrections";
@@ -332,6 +333,7 @@ export function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [classTimesOpen, setClassTimesOpen] = useState(false);
+  const [deletedTipOpen, setDeletedTipOpen] = useState(false);
   // Which calendar's classes are being chosen: one feed's id, null for all, undefined when closed.
   const [pickerFeed, setPickerFeed] = useState<string | null | undefined>(undefined);
   const [syncing, setSyncing] = useState(false);
@@ -939,6 +941,11 @@ export function App() {
       setAddOpen(true);
     },
     openFeedback: () => setFeedbackOpen(true),
+    noteDeleted: () => {
+      if (readStored(KEYS.deletedTip)) return;
+      writeStored(KEYS.deletedTip, new Date().toISOString());
+      setDeletedTipOpen(true);
+    },
     openClassTimes: () => setClassTimesOpen(true),
     openClassPicker: (feedId) => setPickerFeed(feedId ?? null),
     classTimesTipHidden: ui.hideClassTimesTip,
@@ -982,9 +989,20 @@ export function App() {
           {addOpen ? <AddTaskDialog onClose={() => setAddOpen(false)} /> : null}
           {feedbackOpen ? <FeedbackDialog onClose={() => setFeedbackOpen(false)} /> : null}
           {classTimesOpen ? <ClassTimesDialog onClose={() => setClassTimesOpen(false)} /> : null}
-          <AppTour blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
-          <UnfinishedPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
-          <SignInPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || incoming.pending || pickerFeed !== undefined)} />
+          {deletedTipOpen && !selected ? (
+            <DeletedTip
+              onClose={() => setDeletedTipOpen(false)}
+              onShow={() => {
+                setDeletedTipOpen(false);
+                setSettingsPanel("calendars");
+                // Once Settings is drawn, bring the Deleted list into view.
+                setTimeout(() => document.getElementById("deleted-items")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+              }}
+            />
+          ) : null}
+          <AppTour blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || deletedTipOpen || incoming.pending || pickerFeed !== undefined)} />
+          <UnfinishedPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || deletedTipOpen || incoming.pending || pickerFeed !== undefined)} />
+          <SignInPrompt blocked={Boolean(selected || addOpen || feedbackOpen || classTimesOpen || deletedTipOpen || incoming.pending || pickerFeed !== undefined)} />
         </div>
       )}
       <CloudChoiceDialog />

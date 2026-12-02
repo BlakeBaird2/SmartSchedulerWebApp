@@ -145,6 +145,8 @@ export interface AppContextValue {
   openAddTask: () => void;
   /** Opens Send feedback (FeedbackDialog). */
   openFeedback: () => void;
+  /** Call after deleting something: the first time, it says where deleted things are kept. */
+  noteDeleted: () => void;
   openClassTimes: () => void;
   /** Choose which classes from one school calendar (or all of them) are the student's. */
   openClassPicker: (feedId?: string | null) => void;
