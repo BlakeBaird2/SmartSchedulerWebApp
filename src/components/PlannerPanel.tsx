@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { addDays, format, isSameDay } from "date-fns";
-import { nextUpReason, pickNextUp, slotWhen } from "@/lib/nextUp";
+import { nextUpReason, pickNextUp, slotWhen, type NextUp } from "@/lib/nextUp";
 import { LOOK_AHEADS, lookAheadEnd, todoList, windowProgress, type LookAhead, type TodoSort, type WindowProgress } from "@/lib/todos";
 import type { Task } from "@/lib/types";
 import { dueLabel, plural } from "@/lib/ui";
@@ -10,6 +10,35 @@ import { useApp, useIsPhone } from "./context";
 import { beginPlanDrag, dragSourceRef, targetStart, usePlanDrag } from "./planDrag";
 import { ChevronDown } from "lucide-react";
 import { SsIcon } from "./SsIcon";
+
+/** Phones and small tablets, where the planner sits across the top or down the left (the calendar's 820px). */
+const PLANNER_PHONE_QUERY = "(max-width: 820px)";
+function subscribePlannerPhone(cb: () => void) {
+  const q = window.matchMedia(PLANNER_PHONE_QUERY);
+  q.addEventListener("change", cb);
+  return () => q.removeEventListener("change", cb);
+}
+/**
+ * Whether the planner is across the top of a phone, its compact layout: New,
+ * Search and Close in one row, the filters and the week's progress in the next,
+ * then the list with the suggested task first.
+ */
+function usePlannerAcrossTop(): boolean {
+  const { plannerPhone } = useApp();
+  const narrow = useSyncExternalStore(
+    subscribePlannerPhone,
+    () => window.matchMedia(PLANNER_PHONE_QUERY).matches,
+    () => false,
+  );
+  return narrow && plannerPhone === "top";
+}
+
+/** What to work on next, and the free time it fits: the Next up card, or the planner's first card on a phone. */
+function useNextUp(tasks: Task[]): NextUp | null {
+  const { plan, now } = useApp();
+  const gaps = useMemo(() => plan.days.flatMap((d) => d.gaps), [plan.days]);
+  return useMemo(() => pickNextUp(tasks, gaps, now), [tasks, gaps, now]);
+}
 
 /** The work the planner's filters cover: everything, or one class's. */
 function usePlannerTasks(): Task[] {
@@ -126,6 +155,8 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
   const plannerFilters = phone ? app.plannerFiltersPhone : app.plannerFilters;
   const setPlannerFilters = phone ? app.setPlannerFiltersPhone : app.setPlannerFilters;
   const todos = useTodos();
+  const acrossTop = usePlannerAcrossTop();
+  const next = useNextUp(todos);
   const progress = useWindowProgress();
   const allTodos = useAllTodos();
   const drag = usePlanDrag();
@@ -143,10 +174,13 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
   }, [allTodos, q, model.courseById]);
   // Everything still to schedule is listed; the list scrolls.
   const shown = results ?? todos;
+  // Across the top of a phone, the suggested task leads the list (it stands in for the Next up card).
+  const suggested = acrossTop && !results && next ? next : null;
+  const listed = suggested ? shown.filter((t) => t.id !== suggested.task.id) : shown;
   // Past-due work is pinned above the rest of the list, whatever its order.
   const nowMs = app.now.getTime();
-  const overdue = results ? [] : shown.filter((t) => t.dueAt !== null && Date.parse(t.dueAt) < nowMs);
-  const rest = overdue.length ? shown.filter((t) => !overdue.includes(t)) : shown;
+  const overdue = results ? [] : listed.filter((t) => t.dueAt !== null && Date.parse(t.dueAt) < nowMs);
+  const rest = overdue.length ? listed.filter((t) => !overdue.includes(t)) : listed;
   const clearSearch = () => {
     setDraft("");
     setQuery("");
@@ -194,7 +228,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <NextUpCard tasks={todos} />
+      {acrossTop ? null : <NextUpCard next={next} />}
 
       {/* New and Search side by side, half each. (Phones keep New in the planner's top row and leave search to Tasks.) */}
       <div className="ss-planner-actions">
@@ -234,8 +268,6 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
         </form>
       </div>
 
-      {/* On a computer this wrapper does nothing (display: contents). With the planner across the top of a phone, it's the part that scrolls. */}
-      <PlannerScroll count={shown.length}>
       <div className="ss-filters" data-collapsed={!plannerFilters || undefined}>
         <button
           className="ss-filters-toggle"
@@ -285,6 +317,9 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
 
       {progress && lastDay && !results ? <WindowCard title={LOOK[lookAhead].title} lastDay={lastDay} progress={progress} /> : null}
 
+      {/* On a computer this wrapper does nothing (display: contents). With the planner across the top of a phone, it's the part that scrolls. */}
+      <PlannerScroll count={shown.length}>
+
       <div className="ss-queue-label">
         <span className="inline-flex items-center gap-1.5">
           <SsIcon name="grip" size={13} /> {results ? "SEARCH RESULTS" : "DRAG TO SCHEDULE"}
@@ -319,6 +354,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
             <p className="ss-empty">Nothing left to schedule. Nice work.</p>
           )
         ) : null}
+        {suggested ? <PlannerTask task={suggested.task} suggested={suggested} /> : null}
         {overdue.length ? (
           <section className="ss-overdue" aria-labelledby="overdue-title">
             <div className="ss-overdue-label">
@@ -412,10 +448,8 @@ export function OpenPlannerButton({ onClick }: { onClick: () => void }) {
  * "Next up": the one task to do next from the planner's list, why, and a button
  * that puts it in the free time it fits (see nextUp.ts).
  */
-function NextUpCard({ tasks }: { tasks: Task[] }) {
-  const { plan, now, model, select, scheduleTask } = useApp();
-  const gaps = useMemo(() => plan.days.flatMap((d) => d.gaps), [plan.days]);
-  const next = useMemo(() => pickNextUp(tasks, gaps, now), [tasks, gaps, now]);
+function NextUpCard({ next }: { next: NextUp | null }) {
+  const { now, model, select, scheduleTask } = useApp();
   if (!next) return null;
   const { task, slot } = next;
   const course = task.courseId ? model.courseById.get(task.courseId) : undefined;
@@ -480,7 +514,8 @@ function WindowCard({ title, lastDay, progress }: { title: string; lastDay: Date
             </>
           ) : (
             <>
-              <b>{progress.planned}</b> of {total} planned
+              <b>{progress.planned}</b> of {total}
+              <span className="ss-window-word"> planned</span>
             </>
           )}
         </span>
@@ -504,8 +539,11 @@ function minutesLabel(m: number): string {
  * or tap its time to change how long it needs. Ticking work off happens on Tasks and
  * in its details: the planner is only for putting work on the calendar.
  */
-function PlannerTask({ task }: { task: Task }) {
+function PlannerTask({ task, suggested }: { task: Task; suggested?: NextUp }) {
   const { model, now, ws, select, setEstimate, scheduleTask, scheduleOnDay, newWork } = useApp();
+  // The suggested task (first in the list across the top of a phone): marked, with its free time as a button.
+  const slot = suggested?.slot ?? null;
+  const when = slot ? slotWhen(slot.start, now) : null;
   const drag = usePlanDrag();
   const [editing, setEditing] = useState(false);
   const course = task.courseId ? model.courseById.get(task.courseId) : undefined;
@@ -517,12 +555,13 @@ function PlannerTask({ task }: { task: Task }) {
   return (
     <article
       className="ss-mini-task ss-draggable"
+      data-suggested={suggested ? true : undefined}
       style={{ "--task": course?.color ?? "var(--ss-personal)" } as React.CSSProperties}
       role="button"
       tabIndex={0}
       ref={dragSourceRef}
       data-picked={(drag?.kind === "new" && drag.taskId === task.id) || undefined}
-      aria-label={`${task.title}, ${task.estimate} min, ${due.text}${fresh ? ", new" : ""}. Drag onto the calendar, or open details`}
+      aria-label={`${suggested ? "Suggested next: " : ""}${task.title}, ${task.estimate} min, ${due.text}${fresh ? ", new" : ""}. Drag onto the calendar, or open details`}
       title="Grab it and drag it onto the calendar to schedule it"
       onClick={open}
       onKeyDown={(e) => {
@@ -534,7 +573,7 @@ function PlannerTask({ task }: { task: Task }) {
       }}
       onPointerDown={(e) => {
         // The card's time chip picks it up too (a tap still changes the time); the choices it opens don't.
-        if ((e.target as HTMLElement).closest(".ss-choices, input")) return;
+        if ((e.target as HTMLElement).closest(".ss-choices, input, .ss-suggested-place")) return;
         const box = e.currentTarget.getBoundingClientRect();
         beginPlanDrag(
           e,
@@ -559,6 +598,11 @@ function PlannerTask({ task }: { task: Task }) {
       }}
     >
       <div className="min-w-0">
+        {suggested ? (
+          <span className="ss-suggested-eyebrow">
+            <SsIcon name="spark" size={12} /> Suggested next
+          </span>
+        ) : null}
         <h3>
           {task.title}
           {fresh ? <span className="ss-new">NEW</span> : null}
@@ -569,6 +613,20 @@ function PlannerTask({ task }: { task: Task }) {
           <span className="ss-mini-time"> · {minutesLabel(task.estimate)}</span>
         </p>
       </div>
+      {suggested && slot && when ? (
+        <button
+          type="button"
+          className="ss-suggested-place"
+          onClick={(e) => {
+            e.stopPropagation();
+            scheduleTask(task, slot.start);
+          }}
+          data-smart-event="next_up_placed"
+          aria-label={`Put ${task.title} on the calendar at ${when}`}
+        >
+          <SsIcon name="calendar" size={13} /> {isSameDay(slot.start, now) ? `At ${when}` : when}
+        </button>
+      ) : (
       <button
         className="ss-minutes"
         aria-expanded={editing}
@@ -581,6 +639,7 @@ function PlannerTask({ task }: { task: Task }) {
       >
         <SsIcon name="clock" size={13} /> {minutesLabel(task.estimate)}
       </button>
+      )}
       {editing ? (
         <div className="ss-choices" role="group" aria-label={`How long ${task.title} needs`} onClick={(e) => e.stopPropagation()}>
           {[...new Set([...ESTIMATE_CHOICES, task.estimate])]
