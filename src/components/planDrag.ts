@@ -60,7 +60,25 @@ export interface PlanDrag extends DragPayload {
   y: number;
   target: DropTarget | null;
   touch: boolean;
+  /**
+   * Whether it has been carried out of the list it was picked up from (and it
+   * stays true): the phone's planner across the top folds away then, so the
+   * whole day shows (PlannerPanel).
+   */
+  away: boolean;
+  /** Whether the pointer is over the to-do list (the planner), where a new task would go back. */
+  overList: boolean;
 }
+
+/**
+ * Phones: holding a dragged item this close to the left or right edge of the
+ * screen turns the calendar to the previous or next day (CalendarView listens
+ * for this event), first after a short hold, then again while it's held.
+ */
+export const PLAN_DRAG_EDGE_EVENT = "plan-drag-edge";
+const EDGE_PX = 28;
+const EDGE_FIRST_MS = 550;
+const EDGE_AGAIN_MS = 900;
 
 /** How far a mouse moves before a press becomes a drag. */
 const MOUSE_SLOP = 5;
@@ -211,6 +229,13 @@ export function beginPlanDrag(
   const touch = e.pointerType !== "mouse";
   // While a finger holds it, before it's picked up, the item can show it's being pressed.
   const pressed = touch && !opts.immediate ? e.currentTarget : null;
+  // The list it came from, to tell when it has been carried out of it.
+  const fromList = e.currentTarget.closest<HTMLElement>("[data-drop-list]");
+  let listBox: DOMRect | null = null;
+  // Holding near the screen's side edge: which side, since when, and when it last turned the day.
+  let edgeSide = 0;
+  let edgeSince = 0;
+  let edgeTurned = 0;
   pressed?.setAttribute("data-pressing", "");
   const pointerId = e.pointerId;
   const startX = e.clientX;
@@ -225,8 +250,34 @@ export function beginPlanDrag(
 
   const update = () => {
     if (!current) return;
-    current = { ...current, x, y, target: targetAt(x, y, current) };
+    const away =
+      current.away ||
+      (listBox !== null && (y > listBox.bottom + 12 || y < listBox.top - 12 || x < listBox.left - 12 || x > listBox.right + 12));
+    const overList = document.elementsFromPoint(x, y).some((el) => el.closest("[data-drop-list]"));
+    current = { ...current, x, y, away, overList, target: targetAt(x, y, current) };
     emit();
+  };
+
+  // Phones: held at the screen's side edge over the calendar, turn the day (and keep turning while held).
+  const edgeHold = (overCalendar: boolean) => {
+    const side = overCalendar && window.innerWidth <= 820 && current?.kind !== "resize" ? (x < EDGE_PX ? -1 : x > window.innerWidth - EDGE_PX ? 1 : 0) : 0;
+    if (side !== edgeSide) {
+      edgeSide = side;
+      edgeSince = performance.now();
+      edgeTurned = 0;
+      if (side) document.documentElement.dataset.planEdge = side < 0 ? "left" : "right";
+      else delete document.documentElement.dataset.planEdge;
+      return;
+    }
+    if (!side) return;
+    const now = performance.now();
+    if (edgeTurned ? now - edgeTurned >= EDGE_AGAIN_MS : now - edgeSince >= EDGE_FIRST_MS) {
+      edgeTurned = now;
+      window.dispatchEvent(new CustomEvent<number>(PLAN_DRAG_EDGE_EVENT, { detail: side }));
+      if (touch) haptic(8);
+    }
+    // The day under the pointer may have just changed.
+    update();
   };
 
   // While dragging near an edge, scroll (the calendar's hours, or the page) and keep
@@ -234,6 +285,7 @@ export function beginPlanDrag(
   const tick = () => {
     if (!active) return;
     const box = scrollerAt(x, y);
+    edgeHold(box !== null);
     if (box) {
       const r = box.getBoundingClientRect();
       const speed = boxSpeed(y, r.top, r.bottom, minY, maxY);
@@ -254,7 +306,8 @@ export function beginPlanDrag(
   const activate = () => {
     pressed?.removeAttribute("data-pressing");
     active = true;
-    current = { ...payload, x, y, target: null, touch };
+    listBox = fromList?.getBoundingClientRect() ?? null;
+    current = { ...payload, x, y, target: null, touch, away: false, overList: true };
     current = { ...current, target: targetAt(x, y, current) };
     document.documentElement.classList.add("plan-dragging");
     // Felt as well as seen: a buzz on Android, a tick on iPhone (haptics.ts).
@@ -281,6 +334,7 @@ export function beginPlanDrag(
     const target = current?.target ?? null;
     current = null;
     document.documentElement.classList.remove("plan-dragging");
+    delete document.documentElement.dataset.planEdge;
     emit();
     // The release that ended a drag shouldn't also open whatever it ended on. That
     // click, when there is one, comes straight after the release; a later click is
